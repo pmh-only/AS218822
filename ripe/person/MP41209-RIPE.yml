@@ -34,6 +34,6 @@ terms-and-conditions:
   href: https://docs.db.ripe.net/terms-conditions.html
   type: locator
 version:
-  commit-id: 29c438b
-  timestamp: '2026-11-12T16:21:32Z'
-  version: 1.124.2
+  commit-id: 1c96e86
+  timestamp: '2026-11-20T10:19:03Z'
+  version: '1.125'
