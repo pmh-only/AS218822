@@ -1,0 +1,9 @@
+type vxlan
+dev verix-wg
+local @WG_LOCAL_IP@
+remote @WG_REMOTE_IP@
+id @VXLAN_VNI@
+dstport @VXLAN_UDP_PORT@
+address @IX_LOCAL_V6_CIDR@
+address @IX_LOCAL_V4_CIDR@
+mtu @VXLAN_MTU@
