@@ -4,6 +4,8 @@ table inet as218822_sav {
     counter ingress_spoof { }
     chain stub_source {
         type filter hook prerouting priority -300; policy accept;
+        iifname "ens19" icmp type redirect drop
+        iifname "ens19" icmpv6 type nd-redirect drop
         iifname { "eth0", "ens19" } ip6 saddr { 2a06:9801:ff0::/44, fd7a:115c:a1e0::/48 } counter name ingress_spoof drop
         iifname "core" ip6 saddr fd00:218:822:474:: ip6 daddr fd00:218:822:474::1 return
         iifname "core" ip6 saddr 2a06:9801:ff0::/44 return
@@ -15,5 +17,10 @@ table inet as218822_sav {
         iifname "ens19" oifname != "core" drop
         iifname != "core" oifname "ens19" drop
         iifname != "ens19" oifname "core" drop
+    }
+    chain peering_egress {
+        type filter hook postrouting priority 0; policy accept;
+        oifname "ens19" icmp type redirect drop
+        oifname "ens19" icmpv6 type nd-redirect drop
     }
 }
