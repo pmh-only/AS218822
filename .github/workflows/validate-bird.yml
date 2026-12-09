@@ -110,6 +110,7 @@ jobs:
         run: |
           docker run --rm \
             --env BIRD_VALIDATE=1 \
+            --env WG_VERIX_PRIVATE_KEY=validation-secret \
             --volume "$PWD/routing/edge/gre-gateway/bird:/etc/bird:ro" \
             --volume "$PWD/routing/edge/gre-gateway/tunnels:/etc/tunnels:ro" \
             as218822-bird render-bird-config

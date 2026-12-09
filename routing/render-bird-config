@@ -24,6 +24,14 @@ render_templates() {
     for template in $source_pattern; do
         [ -f "$template" ] || continue
 
+        IFS= read -r first_line < "$template" || true
+        case "$first_line" in
+            '# requires-env: '*)
+                required_env=${first_line#'# requires-env: '}
+                [ -n "$(printenv "$required_env")" ] || continue
+                ;;
+        esac
+
         variables=$(envsubst --variables "$(cat "$template")")
         for variable in $variables; do
             if ! printenv "$variable" >/dev/null; then
