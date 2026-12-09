@@ -70,6 +70,7 @@ jobs:
             common_changed=true
           fi
           if [ "$common_changed" = true ] || changed routing/edge/vultr; then add_edge vultr as218822-vultr-edge; fi
+          if [ "$common_changed" = true ] || changed routing/edge/amsterdam; then add_edge amsterdam as218822-amsterdam-edge; fi
           if [ "$common_changed" = true ] || changed routing/edge/gre-gateway; then add_edge gre-gateway as218822-gre-gateway; fi
           echo "build-matrix={\"include\":$build}" >> "$GITHUB_OUTPUT"
           echo "has-build=$(jq -r 'length > 0' <<< "$build")" >> "$GITHUB_OUTPUT"

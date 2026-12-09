@@ -1,0 +1,19 @@
+add table inet as218822_sav
+delete table inet as218822_sav
+table inet as218822_sav {
+    counter ingress_spoof { }
+    chain stub_source {
+        type filter hook prerouting priority -300; policy accept;
+        iifname { "eth0", "ens19" } ip6 saddr { 2a06:9801:ff0::/44, fd7a:115c:a1e0::/48 } counter name ingress_spoof drop
+        iifname "core" ip6 saddr fd00:218:822:474:: ip6 daddr fd00:218:822:474::1 return
+        iifname "core" ip6 saddr 2a06:9801:ff0::/44 return
+        iifname "core" counter name ingress_spoof drop
+    }
+    chain peering_forward {
+        type filter hook forward priority 0; policy accept;
+        iifname "core" oifname != "ens19" drop
+        iifname "ens19" oifname != "core" drop
+        iifname != "core" oifname "ens19" drop
+        iifname != "ens19" oifname "core" drop
+    }
+}

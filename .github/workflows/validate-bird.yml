@@ -98,6 +98,14 @@ jobs:
             --volume "$PWD/routing/edge/vultr/tunnels:/etc/tunnels:ro" \
             as218822-bird render-bird-config
 
+      - name: Parse Amsterdam edge configuration
+        run: |
+          docker run --rm \
+            --env BIRD_VALIDATE=1 \
+            --volume "$PWD/routing/edge/amsterdam/bird:/etc/bird:ro" \
+            --volume "$PWD/routing/edge/amsterdam/tunnels:/etc/tunnels:ro" \
+            as218822-bird render-bird-config
+
       - name: Parse GRE gateway configuration
         run: |
           docker run --rm \
