@@ -140,6 +140,10 @@ objects:
         value: afi ipv6.unicast from AS34927 accept ANY
       - name: mp-export
         value: afi ipv6.unicast to AS34927 announce AS218822
+      - name: mp-import
+        value: afi ipv6.unicast from AS6939 accept ANY
+      - name: mp-export
+        value: afi ipv6.unicast to AS6939 announce AS218822
     link:
       href: https://rest.db.ripe.net/ripe/aut-num/AS218822
       type: locator
