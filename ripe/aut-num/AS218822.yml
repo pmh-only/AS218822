@@ -85,10 +85,6 @@ objects:
       - name: mp-export
         value: afi ipv6.unicast to AS212895 announce AS218822:AS-PMHONLY
       - name: mp-import
-        value: afi ipv6.unicast from AS209735 accept ANY
-      - name: mp-export
-        value: afi ipv6.unicast to AS209735 announce AS218822:AS-PMHONLY
-      - name: mp-import
         value: afi ipv6.unicast from AS20473 accept ANY
       - name: mp-export
         value: afi ipv6.unicast to AS20473 announce AS218822:AS-PMHONLY

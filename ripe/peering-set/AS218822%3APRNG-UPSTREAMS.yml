@@ -13,8 +13,6 @@ objects:
       - name: mp-peering
         value: AS212895
       - name: mp-peering
-        value: AS209735
-      - name: mp-peering
         value: AS20473
       - name: mp-peering
         value: AS16509
