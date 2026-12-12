@@ -48,7 +48,7 @@ Yes, we prevent traffic with spoofed source IP addresses.
 
 ### Link to CAIDA Spoofer Results (Required)
 
-https://spoofer.caida.org/report.php?sessionid=2229273
+https://spoofer.caida.org/report.php?sessionkey=v2p36gxaburub6
 
 ### Describe your implementation of Action 2. (Confidential, required; 2,000 characters)
 
@@ -56,15 +56,15 @@ We use interface-specific source-prefix filters at customer and external routing
 
 The core and GRE gateway reject forged local infrastructure and tailnet sources on external ingress. Their external routing tunnels allow only our aggregate and authorized customer prefixes on egress, with explicitly allowed transport addresses limited to router-originated traffic. Egress checks run after source NAT. The Amsterdam edge also restricts sources it accepts from the core tunnel to the owned aggregate and the core's peering address for peering traffic.
 
-On September 8, 2026, we tested two distinct routed, non-NAT IPv6 /64s behind the core with public anonymized sharing enabled. Both CAIDA reports show outbound private and unrelated routable spoofing blocked. Client summaries also recorded inbound private and forged internal sources blocked. Sources within each peer's authorized /64 are allowed by design.
+On December 12, 2026, we tested two distinct routed, non-NAT IPv6 segments behind the GRE gateway: 2a06:9801:ff0:100::/64 and 2a06:9801:ff0:101::/64. We enabled public anonymized sharing. Both CAIDA runs reported that outbound private and unrelated routable spoofing and inbound private and forged internal spoofing were blocked. Sources within each peer's authorized /64 are allowed by design.
 
-Second report: https://spoofer.caida.org/report.php?sessionid=2229220
+Report for the other segment: https://spoofer.caida.org/report.php?sessionkey=2xnzsfn79v7dum
 
 AS218822 does not originate IPv4 prefixes. These results cover our IPv6 routing service. Please confirm how the IPv4 testing requirement applies.
 
 ### Comment on Action 2 (Public, required; 1,200 characters)
 
-AS218822 checks source prefixes at customer boundaries, rejects forged local sources on external ingress, and filters traffic leaving external routing tunnels. Public CAIDA Spoofer reports from two routed IPv6 segments without NAT show that outbound spoofing from private or unrelated routable addresses was blocked.
+AS218822 checks source prefixes at customer boundaries, rejects forged local sources on external ingress, and filters traffic leaving external routing tunnels. Public CAIDA Spoofer reports from two routed IPv6 segments without NAT show that the tested forms of inbound and outbound source spoofing were blocked.
 
 ## Action 3: Facilitate global operational communication and coordination between network operators
 
@@ -114,4 +114,4 @@ AS218822 publishes its routing policy, intended IPv6 prefixes and origin ASNs, a
 ## Before submitting
 
 - Confirm that dated authorization evidence for AS201423 is retained privately and that the published operational mailbox receives and responds to verification and incident messages.
-- Confirm how MANRS applies its IPv4 testing requirement to this IPv6-only routing service. The linked results are from September 2026; monthly public CAIDA submissions are requested by the form, and recurring tests are not currently scheduled in this repository.
+- Confirm how MANRS applies its IPv4 testing requirement to this IPv6-only routing service. The linked results are from December 2026; monthly public CAIDA submissions are requested by the form, and recurring tests are not currently scheduled in this repository.
