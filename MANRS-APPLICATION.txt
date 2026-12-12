@@ -64,7 +64,7 @@ paths must consist solely of AS201423, with prepending permitted, and their
 origins must be RPKI Valid. RPKI Invalid and NotFound customer routes are rejected.
 
 External exports are default-deny. Customer routes must arrive through the
-approved internal routing path before external export. The GRE and Vultr edges
+approved internal routing path before external export. The GRE and Amsterdam edges
 export only the aggregate received from the core. Unrelated transit routes
 cannot be re-exported as our own or approved customer announcements.
 
@@ -138,7 +138,7 @@ https://spoofer.caida.org/report.php?sessionid=2229273
 
 Describe your implementation of Action 2. (Confidential)
 
-Our deployed core, GRE gateway, and Vultr edge apply source-address validation
+Our deployed core, GRE gateway, and Amsterdam edge apply source-address validation
 using explicit interface and prefix policies.
 
 Customer WireGuard ingress is restricted to the customer's authorized source

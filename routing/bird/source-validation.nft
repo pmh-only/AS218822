@@ -1,4 +1,4 @@
-define local6 = { 2a06:9801:ff0::/44, fd00:218:822:100::, fd00:218:822:473:: }
+define local6 = { 2a06:9801:ff0::/44, fd00:218:822:100:: }
 define upstreams = { "bgptunnel-es", "bgptunnel-no", "hyehost-uk", "hyehost-us", "hyehost-nz", "route64-sg" }
 
 add table inet as218822_sav

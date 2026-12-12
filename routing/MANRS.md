@@ -10,7 +10,7 @@ claim of MANRS membership or completed certification. The public policy is at
   Kernel, connected, and upstream-learned routes cannot become local origins.
 - External exports are default-deny. The core can additionally export the two
   reviewed AS201423 prefixes, only when learned over `gre_gateway_v6`.
-  The GRE gateway and Vultr edge export only the aggregate received from the
+  The GRE gateway and Amsterdam edge export only the aggregate received from the
   core over iBGP, with an empty AS path. They do not export third-party transit.
 - Lunalight (AS201423) may send exactly `2a0f:6284:b::/48` and
   `2a0f:6284:c::/48`. Its AS path must consist solely of AS201423, with prepending
@@ -67,7 +67,7 @@ GitOps when it is revoked. Do not commit private correspondence or credentials.
 - Tailscale authenticates end-user peers. The core additionally rejects sources
   outside Tailscale's IPv6 /48 and IPv4 /10 on `tailscale0`. IPv6 exit traffic is
   translated to `2a06:9801:ff0::` by the existing Tailscale SNAT rule.
-- External ingress on the core, GRE gateway, and Vultr edge rejects sources from
+- External ingress on the core and GRE gateway rejects sources from
   the locally routed `2a06:9801:ff0::/48` and the Tailscale IPv6 /48. The check runs
   before connection tracking, input, and forwarding. It covers the infrastructure
   subnet, not just the measurement addresses. Authenticated internal links,
@@ -84,9 +84,9 @@ GitOps when it is revoked. Do not commit private correspondence or credentials.
   covers forwarded and locally generated packets without trusting an
   established-connection or packet-mark bypass. Non-service IPv4 forwarding
   over those routing tunnels is denied; the IPv4 transport underlay is untouched.
-- Vultr accepts payload from its core tunnel only with the owned aggregate or
+- Amsterdam accepts payload from its core tunnel only with the owned aggregate or
   the core's exact peering address as source (the latter only to the local
-  peering address). On all routers, locally generated
+  peering address). On the core and GRE gateway, locally generated
   global-destination IPv6 packets must use the owned prefix or an explicitly
   listed router address, not an arbitrary customer or third-party source.
 - The rules are installed before tunnel startup in the dedicated
@@ -116,7 +116,7 @@ Operational, peering, and abuse contact: **pmh_only@pmh.codes**.
 
 | Intended Origin | Exact Prefix | Distribution |
 | --- | --- | --- |
-| AS218822 | `2a06:9801:ff0::/44` | Core-originated aggregate, also exported by GRE and Vultr edges |
+| AS218822 | `2a06:9801:ff0::/44` | Core-originated aggregate, also exported by GRE and Amsterdam edges |
 | AS218822 | `2a06:9801:ffa::/48` | Cloud-managed more-specific, not originated by these BIRD instances |
 | AS201423 | `2a0f:6284:b::/48` | Lunalight adjacency to GRE gateway, then core external exports |
 | AS201423 | `2a0f:6284:c::/48` | Lunalight adjacency to GRE gateway, then core external exports |
@@ -200,7 +200,7 @@ kubectl -n as218822 exec bird-gre-gateway-0 -c bird -- nft list table inet as218
 
 Use the deployed socket `/run/bird/bird.ctl` with `birdc -s` if the image's
 default socket differs. Check RPKI establishment, expected customer exports,
-counter changes, normal IPv6 reachability, and the Tailscale exit path. The Vultr
+counter changes, normal IPv6 reachability, and the Tailscale exit path. The Amsterdam
 Compose deployment is separate from Kubernetes; confirm its running image,
 WireGuard allowlist, and nftables table independently after image publication.
 

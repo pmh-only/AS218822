@@ -1,4 +1,4 @@
-name: Build Vultr edge container
+name: Build edge containers
 
 on:
   pull_request:
@@ -27,7 +27,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: vultr-edge-container-${{ github.ref }}
+  group: edge-containers-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -69,7 +69,6 @@ jobs:
           if changed routing/Dockerfile routing/render-bird-config routing/policy.conf routing/source-validation.nft; then
             common_changed=true
           fi
-          if [ "$common_changed" = true ] || changed routing/edge/vultr; then add_edge vultr as218822-vultr-edge; fi
           if [ "$common_changed" = true ] || changed routing/edge/amsterdam; then add_edge amsterdam as218822-amsterdam-edge; fi
           if [ "$common_changed" = true ] || changed routing/edge/gre-gateway; then add_edge gre-gateway as218822-gre-gateway; fi
           echo "build-matrix={\"include\":$build}" >> "$GITHUB_OUTPUT"

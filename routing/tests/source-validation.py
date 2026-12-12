@@ -191,7 +191,7 @@ for interface in ("client", "lunalight", "tailscale0", "core", "portal"):
         run("ip", "link", "set", side, "up")
     run("ip", "-6", "address", "add", "fd00:ffff::1/128", "dev", interface, "nodad")
 
-for interface in ("4ixp", "bgptunnel-es", "zt-test", "freetransit-at", "hkix-gretap", "ixfabric_br", "ixfabric_de", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nl", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw", "jsmsr", "p7ix-342", "zxix", "enp1s0", "uplink"):
+for interface in ("4ixp", "bgptunnel-es", "zt-test", "freetransit-at", "hkix-gretap", "ixfabric_br", "ixfabric_de", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nl", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw", "jsmsr", "p7ix-342", "zxix", "uplink"):
     if interface != "uplink":
         peer = ("p-" + interface)[:15]
         run("ip", "link", "add", interface, "type", "veth", "peer", "name", peer)
@@ -319,23 +319,12 @@ run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "core")
 run("ip", "-6", "neigh", "replace", "2606:4700::1111", "lladdr", "02:00:00:00:00:03", "dev", "core", "nud", "permanent")
 expect("asymmetric Internet return traffic preserved", lambda: inject("hkix-gretap", "2001:4860::1", "2606:4700::1111"), "passed", "test_observer")
 
-load("/routing/edge/vultr/bird/source-validation.nft")
-check_external_ingress("enp1s0")
-run("ip", "-6", "address", "add", "fd00:218:822:473::1/127", "dev", "core", "nodad")
-run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "uplink")
-expect("Vultr core peering traffic preserved", lambda: inject("core", "fd00:218:822:473::", "fd00:218:822:473::1"), "delivered", "test_observer")
-expect("Vultr core authorized source", lambda: inject("core", "2a06:9801:ff0::2", "2606:4700::1111"), "passed", "test_observer")
-expect("Vultr core foreign source rejected", lambda: inject("core", "2001:4860::bad", "2606:4700::1111"), "ingress_spoof")
-expect("Vultr core peering source is link-only", lambda: inject("core", "fd00:218:822:473::", "2606:4700::1111"), "ingress_spoof")
-expect("Vultr local foreign source rejected", lambda: local("2001:4860::bad", "2606:4700::1111"), "local_spoof")
-expect("Vultr link-local unicast neighbor probe", lambda: local("fe80::1", "2606:4700::1111", payload=b"\x87" + b"\0" * 23, protocol=58, hops=255), "passed", "test_observer")
-
 # Keep cryptographic WireGuard source checks aligned with the tested ingress ACLs.
-for path, expected in (
-    ("edge/gre-gateway/tunnels/wireguard/lunalight.conf", {"fd00:218:822:2014:23::1/128", "2a0f:6284:b::/48", "2a0f:6284:c::/48"}),
-    ("edge/vultr/tunnels/wireguard/core.conf", {"fd00:218:822:473::/128", "2a06:9801:ff0::/44"}),
-):
-    lines = (Path("/routing") / path).read_text().splitlines()
-    allowed = [line.split("=", 1)[1] for line in lines if line.startswith("AllowedIPs")]
-    assert len(allowed) == 1 and {value.strip() for value in allowed[0].split(",")} == expected
+lines = Path("/routing/edge/gre-gateway/tunnels/wireguard/lunalight.conf").read_text().splitlines()
+allowed = [line.split("=", 1)[1] for line in lines if line.startswith("AllowedIPs")]
+assert len(allowed) == 1 and {value.strip() for value in allowed[0].split(",")} == {
+    "fd00:218:822:2014:23::1/128",
+    "2a0f:6284:b::/48",
+    "2a0f:6284:c::/48",
+}
 print("PASS WireGuard source allowlists and atomic table replacement", flush=True)
