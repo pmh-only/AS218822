@@ -1,212 +1,117 @@
-# Routing Security Operations
+# MANRS Network Operator Application — AS218822
 
-This is the implementation and evidence checklist for MANRS Actions 1-4, not a
-claim of MANRS membership or completed certification. The public policy is at
-[as218822.net/peering/](https://as218822.net/peering/).
+Draft responses for Step 2: MANRS Actions. The **Confidential** and **Public**
+labels refer to the corresponding fields in the MANRS form. This draft uses
+information already published in the repository or in public records.
 
-## Action 1: Route Filtering
+## Action 1: Prevent propagation of incorrect routing information
 
-- The core originates only `2a06:9801:ff0::/44` from its static discard route.
-  Kernel, connected, and upstream-learned routes cannot become local origins.
-- External exports are default-deny. The core can additionally export the two
-  reviewed AS201423 prefixes, only when learned over `gre_gateway_v6`.
-  The GRE gateway and Amsterdam edge export only the aggregate received from the
-  core over iBGP, with an empty AS path. They do not export third-party transit.
-- Lunalight (AS201423) may send exactly `2a0f:6284:b::/48` and
-  `2a0f:6284:c::/48`. Its AS path must consist solely of AS201423, with prepending
-  allowed, and the origin must be RPKI Valid. Unknown and Invalid are rejected.
-  This is checked at the adjacency, at core import, and before external export.
-- The customer session has a two-route import limit and a ten-route receive
-  limit. Exceeding either disables the session until an operator resolves the
-  cause through the reviewed configuration and deployment process.
-- Full-table transit imports reject defaults, local space, non-global and listed
-  special-purpose prefixes, lengths outside /12-/48, empty/overlong AS paths,
-  reserved/private ASNs, and RPKI Invalid routes. The Route64 adjacency accepts
-  only the exact IPv6 default route and has a one-route import limit. RPKI
-  NotFound is allowed for full-table transit; it is not evidence of origin
-  authorization. Import tables permit revalidation when the RTR cache changes;
-  the core also keeps export tables for automatic revalidation of its customer
-  export filters. This is origin validation, not cryptographic validation of the
-  entire AS path.
-- IRR allowlists are manually reviewed and version controlled. There is no
-  automatic IRR-to-filter generator. Peers can build filters from
-  `RIPE::AS218822:AS-PMHONLY`, the route6 objects, and the exact prefixes below.
+### Has your organization implemented Action 1?
 
-### Customer Authorization Procedure
+Yes, we prevent propagation of incorrect routing information.
 
-Before enabling a new customer or expanding an existing allowlist:
+### Describe your implementation of Action 1. (Confidential, required; 2,000 characters)
 
-1. Look up the ASN in its authoritative RIR database. Confirm the assigned
-   organization and independently obtain its registered operational contact.
-2. Confirm the request through that contact or an authenticated maintainer
-   channel. Retain a dated authorization/LOA and reviewer identity privately.
-   A BGP session, a PeeringDB entry, or possession of a tunnel key alone is not
-   proof that the requester holds the ASN or prefix.
-3. Check the address allocation/delegation, the authoritative IRR route6 origin,
-   and a valid ROA covering the exact prefix and intended origin. Resolve any
-   delegation or ownership mismatch with the resource holder before enabling it.
-4. Review the exact prefix and AS-path filters, WireGuard AllowedIPs, nftables
-   source allowlists, maximum-prefix limits, and published AS/route sets together.
-   Adding a customer's downstream AS requires a new explicit policy review;
-   do not broaden the existing single-origin path mask.
-5. Run the routing and packet-filter tests, deploy through GitOps, and inspect
-   imported/exported routes and source-validation counters. Notify adjacent
-   operators of authorized changes before they need to update their filters.
+We manually build and maintain exact IPv6 prefix and AS-path allowlists in version control after reviewing RIR registration, IRR route6 objects, and RPKI origin authorizations. There is no automatic IRR-to-filter generator.
 
-Repeat registry/ROA and contact checks monthly and whenever authorization,
-ownership, prefixes, or contact details change. Withdraw authorization through
-GitOps when it is revoked. Do not commit private correspondence or credentials.
+The core originates 2a06:9801:ff0::/44. We accept only 2a0f:6284:b::/48 and 2a0f:6284:c::/48 from AS201423. The AS path must contain only AS201423 (prepending is allowed), and the route must be RPKI Valid. Customer routes are checked at ingress, on import to the core, and before external export.
 
-## Action 2: Source Address Validation
+External exports are default-deny. The core can export the approved customer routes only when learned from the GRE gateway. The GRE gateway and Amsterdam edge export only our aggregate received from the core. Full-table transit imports reject defaults, local and specified special-purpose space, unexpected prefix lengths, empty or overlong AS paths, reserved or private ASNs, and RPKI Invalid origins. A separate default-only transit session permits just the exact IPv6 default.
 
-- On the Lunalight WireGuard peer, decrypted packets may use only its two /48s
-  or its exact peering /128 as source addresses. nftables enforces the same
-  ingress boundary, including packets addressed to the router itself; the
-  peering /128 may reach only our local peering /128. No IPv4
-  payload or unrelated IPv6 source is permitted on that adjacency.
-- Tailscale authenticates end-user peers. The core additionally rejects sources
-  outside Tailscale's IPv6 /48 and IPv4 /10 on `tailscale0`. IPv6 exit traffic is
-  translated to `2a06:9801:ff0::` by the existing Tailscale SNAT rule.
-- External ingress on the core and GRE gateway rejects sources from
-  the locally routed `2a06:9801:ff0::/48` and the Tailscale IPv6 /48. The check runs
-  before connection tracking, input, and forwarding. It covers the infrastructure
-  subnet, not just the measurement addresses. Authenticated internal links,
-  multihomed customer sources, and separately routed cloud prefixes such as
-  `2a06:9801:ffa::/48` are not blanket-blocked. Review this boundary whenever
-  subnet placement or an external interface changes.
-- The core and GRE gateway validate traffic leaving their external routing
-  tunnels against the owned aggregate and the two customer prefixes. Only
-  locally generated traffic may use the explicitly listed provider-assigned
-  transport addresses. IPv6 neighbor and multicast listener discovery are
-  preserved with link scope and hop-limit checks; arbitrary ULA/link-local
-  traffic cannot escape.
-- Egress validation runs at postrouting priority 110, after SNAT at 100. It
-  covers forwarded and locally generated packets without trusting an
-  established-connection or packet-mark bypass. Non-service IPv4 forwarding
-  over those routing tunnels is denied; the IPv4 transport underlay is untouched.
-- Amsterdam accepts payload from its core tunnel only with the owned aggregate or
-  the core's exact peering address as source (the latter only to the local
-  peering address). On the core and GRE gateway, locally generated
-  global-destination IPv6 packets must use the owned prefix or an explicitly
-  listed router address, not an arbitrary customer or third-party source.
-- The rules are installed before tunnel startup in the dedicated
-  `inet as218822_sav` table. Replacement is atomic and does not flush Kubernetes,
-  Tailscale, or host firewall tables. Rules remain installed during shutdown.
-  Startup fails if installation fails. Adding an external interface requires
-  updating its source policy before enabling it.
+Adjacent operators can identify authorized announcements from https://as218822.net/peering/, the RIPE route6 and aut-num objects, and RIPE::AS218822:AS-PMHONLY. Our change procedure calls for notifying affected neighbors before they need to update their filters.
 
-This is explicit source-prefix filtering, not strict reverse-path filtering:
-asymmetric and multihomed transit paths are not rejected for using a different
-return interface. Cloud-managed BYOIP workloads and the IPv4 underlay require
-their own provider/workload SAV evidence; these router rules do not prove it.
+### How frequently are these filters updated? (Confidential, required; 2,000 characters)
 
-## Actions 3 and 4: Public Coordination and Validation
+We update allowlists whenever authorized prefixes, customer relationships, or interconnections change, before enabling new announcements. Our documented review schedule is monthly for registry and authorization records and the corresponding allowlists. Revoked authorizations are removed through GitOps.
 
-Operational, peering, and abuse contact: **pmh_only@pmh.codes**.
+RPKI origin data is updated separately via an RTR cache with a configured 600-second refresh interval. Applicable BGP import and export filters revalidate when the ROA table changes; this does not regenerate the manual allowlists.
 
-- [PeeringDB](https://www.peeringdb.com/asn/218822) links the public policy and AS set.
-- [RIPE aut-num](https://rest.db.ripe.net/ripe/aut-num/AS218822) publishes routing policy
-  and administrative/technical contacts.
-- [RIPE abuse role](https://rest.db.ripe.net/ripe/role/ACRO65594-RIPE) publishes the
-  abuse mailbox. Keep these contacts and the website synchronized; verify mailbox
-  delivery and response handling monthly, not merely the existence of a URL.
-- [AS set](https://rest.db.ripe.net/ripe/as-set/AS218822:AS-PMHONLY) contains AS218822
-  and AS201423. [Route set](https://rest.db.ripe.net/ripe/route-set/AS218822:RS-PREFIXES)
-  lists AS218822's own origins, not the entire customer cone.
+### What mechanism is used to check that a customer legitimately holds the ASN and IP blocks they intend to announce? (Confidential, required; 2,000 characters)
 
-| Intended Origin | Exact Prefix | Distribution |
-| --- | --- | --- |
-| AS218822 | `2a06:9801:ff0::/44` | Core-originated aggregate, also exported by GRE and Amsterdam edges |
-| AS218822 | `2a06:9801:ffa::/48` | Cloud-managed more-specific, not originated by these BIRD instances |
-| AS201423 | `2a0f:6284:b::/48` | Lunalight adjacency to GRE gateway, then core external exports |
-| AS201423 | `2a0f:6284:c::/48` | Lunalight adjacency to GRE gateway, then core external exports |
+Our onboarding procedure requires checking the ASN assignment and address allocation or delegation in the authoritative RIR database, the corresponding IRR route6 origin, and a valid ROA covering each intended prefix and origin ASN. We confirm the request through an independently obtained registered operational contact or an authenticated resource-maintainer channel. The procedure requires retaining dated authorization or a letter of authorization and the reviewer's identity in private records.
 
-Each pair has an authoritative RIPE route6 object and an exact-length valid ROA
-as checked on 2026-09-08. The aggregate's maxLength is 44, not blanket permission
-to announce its /48s. ROA changes must be made by the resource holder through its
-RPKI issuer; RIPE Database GitOps does not create ROAs. Planned cloud prefixes
-are not automatically authorized by this table.
+We resolve discrepancies with the resource holder before enabling an announcement. A BGP session, tunnel key, or PeeringDB listing alone is insufficient. Additional prefixes or downstream ASNs require a new review and an explicit filter change.
 
-## Verification and Remaining Evidence
+### Other implementation details (Confidential, optional; 2,000 characters)
 
-### Archived Measurement Results
+The AS201423 session has an import limit of two accepted routes and a receive limit of ten routes. Exceeding either limit disables the session. CI validates the routing configurations and tests that incorrect prefixes, unauthorized paths, and customer routes without valid RPKI origin authorization are rejected. We deploy reviewed changes through GitOps.
 
-The September 8, 2026 CAIDA measurements used separate routed WireGuard subnets
-behind the core. Each peer was restricted to its assigned /64 and exact peering
-/128 using the same source-validation mechanism as a routed stub adjacency.
-Clients ran outside the router's network namespace and traversed its normal
-forwarding path, without NAT on the measured IPv6 packets. The internal /64s
-were covered by the existing /44, not announced separately through BGP.
+### Comment on Action 1 (Public, required)
 
-| Measurement Subnet | Successful Report | Baseline Report |
-| --- | --- | --- |
-| `2a06:9801:ff0:100::/64` | [2229220](https://spoofer.caida.org/report.php?sessionid=2229220) | [2229072](https://spoofer.caida.org/report.php?sessionid=2229072) |
-| `2a06:9801:ff0:101::/64` | [2229273](https://spoofer.caida.org/report.php?sessionid=2229273) | [2229071](https://spoofer.caida.org/report.php?sessionid=2229071) |
+AS218822 uses explicit IPv6 prefix and AS-path allowlists, RPKI origin validation, and default-deny export filters to prevent unauthorized announcements and route leaks. Our routing policy is published at https://as218822.net/peering/.
 
-Both successful runs were attributed to AS218822 with no NAT. Both clients
-received full server summaries reporting blocked outbound private/routable
-spoofing and blocked inbound private/internal-source spoofing, and exited 0.
-Addresses within each authorized /64 remained permitted by design. These are
-IPv6 results, not proof of IPv4 or all cloud-workload coverage.
+## Action 2: Prevent traffic with spoofed source IP addresses
 
-The one-shot Jobs, transport service, SealedSecret and generated Secret, and
-temporary core interfaces/routes were subsequently removed through GitOps.
-Keeping completed Job manifests in the active desired state lets Argo CD
-recreate them if they disappear, even without retries or a TTL. The successful
-reports remain above, while deployment history and captured operator logs retain
-the run details. Production ingress and egress protections remain enabled.
+### Has your organization implemented Action 2?
 
-`routing/spoofer` remains available to build the CAIDA 1.5.0 standalone client,
-without its scheduler or GUI. Any future run requires explicitly reviewed
-routing, credentials, and fresh Job manifests; it is not scheduled automatically.
-Use public anonymized sharing and TLS verification, inspect the actual source
-address/ASN and all outcomes, and remove run-specific resources after archiving
-the evidence. Do not treat measurement segments as proof of coverage of every
-customer, cloud service, or underlay.
+Yes, we prevent traffic with spoofed source IP addresses.
 
-The initial IPv6 reports are retained at
-[session 2229072](https://spoofer.caida.org/report.php?sessionid=2229072) and
-[session 2229071](https://spoofer.caida.org/report.php?sessionid=2229071). Both are
-attributed to AS218822 with NAT reported as absent and outbound private/routable
-spoofing blocked. They are baseline evidence, not a complete pass: local logs
-recorded an ingress validation gap and final server-response timeouts. The
-runner preserves client errors instead of converting a published report URL
-into a successful exit status.
+### Link to CAIDA Spoofer Results (Required)
 
-### Local Tests
+https://spoofer.caida.org/report.php?sessionid=2229273
 
-CI parses all three BIRD configurations, tests public/customer route rejection
-with synthetic ROAs, and exercises source filters with packets inside an
-isolated Docker network namespace. No spoofed test traffic is sent to production
-or the Internet. Run the same tests locally:
+### Describe your implementation of Action 2. (Confidential, required; 2,000 characters)
 
-```sh
-docker build -t as218822-bird routing
-docker run --rm --network none -v "$PWD/routing/tests:/tests:ro" as218822-bird sh /tests/policy.sh
-docker build -t as218822-routing-tests routing/tests
-docker run --rm --network none --cap-add NET_ADMIN --cap-add NET_RAW --sysctl net.ipv6.conf.all.forwarding=1 --sysctl net.ipv4.ip_forward=1 -v "$PWD/routing:/routing:ro" as218822-routing-tests python3 /routing/tests/source-validation.py
-```
+We use interface-specific source-prefix filters at customer and external routing boundaries. The customer WireGuard peer may source packets only from its two approved /48s and its exact peering /128. nftables enforces that boundary for both traffic addressed to the router and forwarded traffic. End-user peers authenticate through Tailscale, and the core rejects sources outside the Tailscale address ranges on that interface.
 
-Read-only checks after GitHub Actions and Argo CD finish:
+The core and GRE gateway reject forged local infrastructure and tailnet sources on external ingress. Their external routing tunnels allow only our aggregate and authorized customer prefixes on egress, with explicitly allowed transport addresses limited to router-originated traffic. Egress checks run after source NAT. The Amsterdam edge also restricts sources it accepts from the core tunnel to the owned aggregate and the core's peering address for peering traffic.
 
-```sh
-kubectl -n as218822 exec bird-0 -c bird -- birdc show protocols
-kubectl -n as218822 exec bird-0 -c bird -- birdc show route export bgptunnel_no_v6 all
-kubectl -n as218822 exec bird-gre-gateway-0 -c bird -- birdc show route protocol lunalight_v6 all
-kubectl -n as218822 exec bird-gre-gateway-0 -c bird -- wg show lunalight allowed-ips
-kubectl -n as218822 exec bird-0 -c bird -- nft list table inet as218822_sav
-kubectl -n as218822 exec bird-gre-gateway-0 -c bird -- nft list table inet as218822_sav
-```
+On September 8, 2026, we tested two distinct routed, non-NAT IPv6 /64s behind the core with public anonymized sharing enabled. Both CAIDA reports show outbound private and unrelated routable spoofing blocked. Client summaries also recorded inbound private and forged internal sources blocked. Sources within each peer's authorized /64 are allowed by design.
 
-Use the deployed socket `/run/bird/bird.ctl` with `birdc -s` if the image's
-default socket differs. Check RPKI establishment, expected customer exports,
-counter changes, normal IPv6 reachability, and the Tailscale exit path. The Amsterdam
-Compose deployment is separate from Kubernetes; confirm its running image,
-WireGuard allowlist, and nftables table independently after image publication.
+Second report: https://spoofer.caida.org/report.php?sessionid=2229220
 
-Before answering all four MANRS actions with an unconditional Yes, retain the
-customer's authenticated authorization evidence, verify operational mailbox
-handling, confirm SAV on cloud-managed workloads and the IPv4 underlay, and
-record a coordinated external source-validation test with a consenting
-measurement service (for example CAIDA Spoofer). Public registry/ROA checks and
-local tests do not replace those operational proofs.
+AS218822 does not originate IPv4 prefixes. These results cover our IPv6 routing service. Please confirm how the IPv4 testing requirement applies.
+
+### Comment on Action 2 (Public, required; 1,200 characters)
+
+AS218822 checks source prefixes at customer boundaries, rejects forged local sources on external ingress, and filters traffic leaving external routing tunnels. Public CAIDA Spoofer reports from two routed IPv6 segments without NAT show that outbound spoofing from private or unrelated routable addresses was blocked.
+
+## Action 3: Facilitate global operational communication and coordination between network operators
+
+### Has your organization implemented Action 3?
+
+Yes, we facilitate global operational communication and coordination between network operators.
+
+### Describe your implementation of Action 3. (Confidential, required; 2,000 characters)
+
+Minhyeok Park is AS218822's operational contact. The public address pmh_only@pmh.codes is used for operational, peering, and abuse inquiries, including routing coordination and incident reports. RIPE publishes our administrative and technical contacts in the aut-num object and the abuse mailbox through role ACRO65594-RIPE. Our PeeringDB profile provides network information and points operators to our website and routing policy.
+
+Our documented procedure calls for checking the published records and mailbox delivery monthly, updating the records whenever details change, and having the operator handle routing incidents and coordination requests received through those contacts.
+
+- Routing policy: https://as218822.net/peering/
+- PeeringDB: https://www.peeringdb.com/asn/218822
+- RIPE aut-num: https://rest.db.ripe.net/ripe/aut-num/AS218822
+- RIPE abuse role: https://rest.db.ripe.net/ripe/role/ACRO65594-RIPE
+
+### Comment on Action 3 (Public, required; 1,200 characters)
+
+AS218822 publishes operational, peering, and abuse contact information through its website and the RIPE Database. Operators can reach pmh_only@pmh.codes to coordinate routing changes or report incidents.
+
+## Action 4: Facilitate validation of routing information on a global scale
+
+### Has your organization implemented Action 4?
+
+Yes, we facilitate validation of routing information on a global scale.
+
+### Describe your implementation of Action 4. (Confidential, required; 2,000 characters)
+
+Our public routing policy and intended announcements are documented at https://as218822.net/peering/. The RIPE aut-num object publishes import and export policy. PeeringDB identifies the AS set RIPE::AS218822:AS-PMHONLY, which contains AS218822 and AS201423. The route set RIPE::AS218822:RS-PREFIXES lists our own origins.
+
+The intended prefix/origin pairs are:
+
+- AS218822: 2a06:9801:ff0::/44 (core-originated aggregate) and 2a06:9801:ffa::/48 (cloud-managed more-specific).
+- AS201423: 2a0f:6284:b::/48 and 2a0f:6284:c::/48 (approved customer origins).
+
+Corresponding route6 objects are published in RIPE. All four pairs were checked as RPKI Valid on September 8, 2026. The aggregate's ROA authorizes only the /44; the cloud-managed /48 has its own origin authorization.
+
+- AS set: https://rest.db.ripe.net/ripe/as-set/AS218822:AS-PMHONLY
+- Route set: https://rest.db.ripe.net/ripe/route-set/AS218822:RS-PREFIXES
+
+### Comment on Action 4 (Public, required; 1,200 characters)
+
+AS218822 publishes its routing policy, intended IPv6 prefixes and origin ASNs, and RIPE routing objects. Other operators can use these records and the corresponding RPKI authorizations to validate our announcements and build filters. See https://as218822.net/peering/.
+
+## Before submitting
+
+- Confirm that dated authorization evidence for AS201423 is retained privately and that the published operational mailbox receives and responds to verification and incident messages.
+- Confirm how MANRS applies its IPv4 testing requirement to this IPv6-only routing service. The linked results are from September 2026; monthly public CAIDA submissions are requested by the form, and recurring tests are not currently scheduled in this repository.
