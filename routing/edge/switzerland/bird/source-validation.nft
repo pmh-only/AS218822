@@ -1,24 +1,28 @@
+define external = { "eth0", "ens19" }
+
 add table inet as218822_sav
 delete table inet as218822_sav
 table inet as218822_sav {
     counter ingress_spoof { }
     chain stub_source {
         type filter hook prerouting priority -300; policy accept;
-        iifname "eth0" icmpv6 type nd-redirect drop
-        iifname "eth0" ip6 saddr { 2a06:9801:ff0::/44, fd7a:115c:a1e0::/48 } counter name ingress_spoof drop
+        iifname $external icmpv6 type nd-redirect drop
+        iifname $external ip6 saddr { 2a06:9801:ff0::/44, fd7a:115c:a1e0::/48 } counter name ingress_spoof drop
         iifname "core" ip6 saddr fd00:218:822:475:: ip6 daddr fd00:218:822:475::1 return
         iifname "core" ip6 saddr 2a06:9801:ff0::/44 return
         iifname "core" counter name ingress_spoof drop
     }
     chain peering_forward {
         type filter hook forward priority 0; policy accept;
-        iifname "core" oifname != "eth0" drop
+        iifname "core" oifname != $external drop
         iifname "core" ip6 saddr != 2a06:9801:ff0::/44 drop
-        iifname != "eth0" oifname "core" drop
+        iifname != $external oifname "core" drop
         oifname "core" ip6 daddr != 2a06:9801:ff0::/44 drop
+        iifname "ens19" oifname != "core" drop
+        iifname != "core" oifname "ens19" drop
     }
     chain peering_egress {
         type filter hook postrouting priority 0; policy accept;
-        oifname "eth0" icmpv6 type nd-redirect drop
+        oifname $external icmpv6 type nd-redirect drop
     }
 }

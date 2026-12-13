@@ -1,0 +1,9 @@
+network:
+  version: 2
+  ethernets:
+    ens19:
+      addresses:
+        - "2001:7f8:ca:1::21:8822:1/64"
+      accept-ra: false
+      link-local: [ipv6]
+      optional: true
