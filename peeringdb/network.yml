@@ -36,6 +36,6 @@ policy_general: Open
 policy_locations: Not Required
 policy_ratio: false
 policy_contracts: Not Required
-allow_ixp_update: false
+allow_ixp_update: true
 ixp_update_exclude: []
 status_dashboard: ''
