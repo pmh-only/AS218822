@@ -4,10 +4,10 @@ asn: 218822
 name: Minhyeok Park
 aka: pmh_only
 name_long: Minhyeok Park's personal lab network
-website: https://pmh.codes
+website: https://as218822.net
 social_media:
 - service: website
-  identifier: https://pmh.codes
+  identifier: https://as218822.net
 looking_glass: https://as218822.net
 route_server: ''
 irr_as_set: RIPE::AS218822:AS-PMHONLY
