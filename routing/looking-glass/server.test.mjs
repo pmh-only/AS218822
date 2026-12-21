@@ -1,6 +1,7 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
+import { createServer as createHttpServer } from "node:http";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,6 +10,7 @@ import { setTimeout as delay } from "node:timers/promises";
 
 let directory;
 let bird;
+let edge;
 let child;
 let logs = "";
 
@@ -35,8 +37,23 @@ before(async () => {
     });
   });
   await new Promise((resolve) => bird.listen(socket, resolve));
+  edge = createHttpServer((request, response) => {
+    if (request.url !== "/metrics") {
+      response.writeHead(503);
+      return response.end();
+    }
+    response.writeHead(200, { "content-type": "text/plain; version=0.0.4" });
+    response.end('as218822_protocol_up{location="amsterdam-edge",protocol="frys_ix_rs1_v6",type="BGP"} 1\n');
+  });
+  await new Promise((resolve) => edge.listen(0, "127.0.0.1", resolve));
+  const edgeUrl = `http://127.0.0.1:${edge.address().port}`;
   child = spawn(process.execPath, ["/app/server.mjs"], {
-    env: { ...process.env, LG_BIRD_SOCKET: socket, LG_DISABLED_PROTOCOLS: "route64_sg_v6" },
+    env: {
+      ...process.env,
+      LG_BIRD_SOCKET: socket,
+      LG_DISABLED_PROTOCOLS: "route64_sg_v6",
+      LG_EDGE_METRICS: JSON.stringify({ "amsterdam-edge": `${edgeUrl}/metrics`, "switzerland-edge": `${edgeUrl}/unavailable` }),
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   child.stdout.on("data", (chunk) => { logs += chunk; });
@@ -57,6 +74,7 @@ after(async () => {
     await exited;
   }
   if (bird?.listening) await new Promise((resolve) => bird.close(resolve));
+  if (edge?.listening) await new Promise((resolve) => edge.close(resolve));
   await rm(directory, { recursive: true, force: true });
 });
 
@@ -72,6 +90,16 @@ test("health and metrics reflect BIRD and individual peer state", async () => {
 
 test("metrics are not exposed by the public HTTP listener", async () => {
   assert.equal((await fetch("http://127.0.0.1:8080/metrics")).status, 404);
+  assert.equal((await fetch("http://127.0.0.1:8080/metrics/amsterdam-edge")).status, 404);
+});
+
+test("relays only configured edge metrics and isolates scrape failures", async () => {
+  const response = await fetch("http://127.0.0.1:9003/metrics/amsterdam-edge");
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /location="amsterdam-edge",protocol="frys_ix_rs1_v6",type="BGP"\} 1/);
+  assert.equal((await fetch("http://127.0.0.1:9003/metrics/switzerland-edge")).status, 502);
+  assert.equal((await fetch("http://127.0.0.1:9003/metrics/unknown")).status, 404);
+  assert.equal((await fetch("http://127.0.0.1:9003/metrics")).status, 200);
 });
 
 test("private, loopback, multicast, and scoped ping targets are rejected", async () => {

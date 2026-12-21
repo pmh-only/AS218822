@@ -24,3 +24,34 @@ services:
       - /run/bird:mode=0755,size=1m
     volumes:
       - /proc/sys/net/ipv6/conf/all/forwarding:/run/sysctl/ipv6-forwarding
+      - bird-metrics:/run/bird-metrics
+
+  bird-metrics:
+    image: ghcr.io/pmh-only/as218822-looking-glass:latest
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    group_add:
+      - "0"
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      edge:
+        condition: service_healthy
+    environment:
+      LG_METRICS_ONLY: "1"
+      LG_HOST: fd00:218:822:475::1
+      LG_LOCATION: switzerland-edge
+      LG_BIRD_SOCKET: /run/bird-metrics/bird.ctl
+    volumes:
+      - bird-metrics:/run/bird-metrics:ro
+
+volumes:
+  bird-metrics:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m,mode=0755,nosuid,nodev,noexec

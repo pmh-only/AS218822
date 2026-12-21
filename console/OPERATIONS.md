@@ -106,6 +106,12 @@ history across pod replacements. Overlapping exporters count once and a down
 result wins when they disagree. BGP availability and state changes are calculated
 after grouping, using 30-second subquery samples. Missing samples remain gaps.
 
+The Routing page groups protocols by the router that reports them. Amsterdam
+and Switzerland run the `bird-metrics` service from their edge Compose files.
+Prometheus scrapes each edge through the core's internal metrics listener over
+its existing WireGuard tunnel. Deploy the updated Compose project on each edge
+host to start reporting its local sessions.
+
 Public views cover routing protocol state, BGP state history/changes/sampled
 availability, IPv6 reachability, overlay throughput/packets/paths/drops, RPKI VRPs,
 trust anchors, validator freshness, workload readiness, and firing/pending alerts.

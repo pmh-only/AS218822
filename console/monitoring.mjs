@@ -59,6 +59,7 @@ export function queryDefinitions(window, operator = false) {
     protocols: ["Routing protocols", "min by (location, protocol, type) (as218822_protocol_up)"],
     protocolObserved: ["Protocol sample times", "max by (location, protocol, type) (timestamp(as218822_protocol_up))"],
     routers: ["Routing daemons", "min by (location) (as218822_bird_up)"],
+    edgeCollectors: ["Edge routing collectors", 'min by (location) (up{job="as218822-bird-edge"})'],
     reachability: ["IPv6 probes", probeState],
     containers: ["Workload readiness", `kube_pod_container_status_ready{${namespace}}`],
     alerts: ["AS218822 alerts", 'ALERTS{alertname=~"AS218822.+",alertstate=~"firing|pending"}'],

@@ -12,6 +12,11 @@ table inet as218822_sav {
         iifname "core" ip6 saddr 2a06:9801:ff0::/44 return
         iifname "core" counter name ingress_spoof drop
     }
+    chain metrics_input {
+        type filter hook input priority 0; policy accept;
+        ip6 daddr fd00:218:822:475::1 tcp dport 9003 iifname != "core" drop
+        ip6 daddr fd00:218:822:475::1 tcp dport 9003 ip6 saddr != fd00:218:822:475:: drop
+    }
     chain peering_forward {
         type filter hook forward priority 0; policy accept;
         iifname "core" oifname != $external drop

@@ -9,7 +9,11 @@ const location = process.env.LG_LOCATION ?? "core";
 const birdSocket = process.env.LG_BIRD_SOCKET ?? "/run/bird/bird.ctl";
 const trustProxy = process.env.LG_TRUST_PROXY === "1";
 const queriesEnabled = process.env.LG_ENABLE_QUERIES !== "0";
+const metricsOnly = process.env.LG_METRICS_ONLY === "1";
 const metricsPort = Number.parseInt(process.env.LG_METRICS_PORT ?? "9003", 10);
+const edgeMetrics = new Map(Object.entries(JSON.parse(process.env.LG_EDGE_METRICS ?? "{}"))
+  .map(([name, endpoint]) => [`/metrics/${name}`, endpoint]));
+const metricsContentType = "text/plain; version=0.0.4";
 const disabledProtocols = new Set((process.env.LG_DISABLED_PROTOCOLS ?? "").split(","));
 const probeTargets = (process.env.LG_PROBE_TARGETS ?? "").split(",").filter(Boolean);
 const allowedOrigins = new Set(
@@ -278,12 +282,29 @@ const server = createServer(async (request, response) => {
 
 server.requestTimeout = 15_000;
 server.headersTimeout = 10_000;
-server.listen(port, host, () => {
-  console.log(`Looking glass listening on http://${host}:${port}`);
-});
+if (!metricsOnly) {
+  server.listen(port, host, () => {
+    console.log(`Looking glass listening on http://${host}:${port}`);
+  });
+}
 
 createServer(async (request, response) => {
-  if (request.url !== "/metrics") return respond(response, 404, { error: "Not found" });
+  if (request.url !== "/metrics") {
+    const endpoint = edgeMetrics.get(request.url);
+    if (request.method !== "GET" || !endpoint) return respond(response, 404, { error: "Not found" });
+    try {
+      const upstream = await fetch(endpoint, { redirect: "error", signal: AbortSignal.timeout(8_000) });
+      if (upstream.ok) {
+        const body = await upstream.text();
+        response.writeHead(200, { "content-type": metricsContentType });
+        return response.end(body);
+      }
+      await upstream.body?.cancel();
+    } catch {
+      // An unreachable edge must fail its own scrape without affecting the core.
+    }
+    return respond(response, 502, { error: "Edge metrics unavailable" });
+  }
   const state = await routingStatus();
   const labels = `location=${JSON.stringify(location)}`;
   const lines = [
@@ -305,6 +326,6 @@ createServer(async (request, response) => {
     }));
     lines.push(...probes);
   }
-  response.writeHead(200, { "content-type": "text/plain; version=0.0.4" });
+  response.writeHead(200, { "content-type": metricsContentType });
   response.end(`${lines.join("\n")}\n`);
 }).listen(metricsPort, host);

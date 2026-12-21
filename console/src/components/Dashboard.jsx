@@ -3,8 +3,9 @@ import { Button, Content, Header, HeaderName, InlineNotification, Select, Select
 import { Login, Logout, Renew } from "@carbon/icons-react";
 import NetworkTopology from "./NetworkTopology.jsx";
 import OperatorMonitoring from "./OperatorMonitoring.jsx";
+import RoutingProtocols from "./RoutingProtocols.jsx";
 import TunnelService from "./TunnelService.jsx";
-import { Chart, Empty, Metric, Panel, State, StateHistory, TelemetryTable, duration, number, percent, rate, reading, samples, time, total } from "./MonitoringWidgets.jsx";
+import { Chart, Empty, Metric, Panel, State, StateHistory, TelemetryTable, duration, number, rate, reading, samples, time, total } from "./MonitoringWidgets.jsx";
 import "./Dashboard.css";
 
 const navigation = [["overview", "/", "Overview"], ["tunnels", "/tunnels", "IP tunnels"], ["routing", "/routing", "Routing"], ["traffic", "/traffic", "Traffic"], ["validation", "/validation", "RPKI & probes"], ["workloads", "/workloads", "Workloads"], ["operator", "/operator", "Operator"], ["sources", "/sources", "Data sources"]];
@@ -112,17 +113,11 @@ export default function Dashboard({ page = "overview" }) {
   const age = current ? Math.max(0, (clock - new Date(current.generatedAt).getTime()) / 1000) : null;
   const stale = Boolean(error || (age !== null && age > 90));
   const privateStale = Boolean(operatorError || (privateData && clock - new Date(privateData.generatedAt).getTime() > 90000));
-  const collectorIssue = Boolean(current && (current.metrics.collectors.state !== "ok" || current.metrics.collectorAge.state !== "ok" || ["as218822-bird", "as218822-tailscale", "as218822-rpki", "ksm"].some((job) => reading(current, "collectors", { job }) !== 1) || samples(current, "collectorAge").some((row) => row.value == null || row.value > 180)));
+  const collectorIssue = Boolean(current && (current.metrics.collectors.state !== "ok" || current.metrics.collectorAge.state !== "ok" || ["as218822-bird", "as218822-tailscale", "as218822-rpki", "ksm"].some((job) => reading(current, "collectors", { job }) !== 1) || samples(current, "edgeCollectors").some((row) => row.value !== 1) || samples(current, "collectorAge").some((row) => row.value == null || row.value > 180)));
   const summary = current?.summary;
   const ratio = (up, count) => count == null ? "N/A" : `${number(up)} / ${number(count)}`;
   const protocols = current?.protocols ?? [];
   const probes = current?.reachability ?? [];
-  const sessionRows = protocols.map((protocol) => ({
-    id: `${protocol.location}-${protocol.name}`, name: protocol.name, location: protocol.location, type: protocol.type,
-    up: protocol.up, observed: protocol.observedAt,
-    availability: reading(current, "sessionAvailability", { protocol: protocol.name, location: protocol.location }),
-    changes: reading(current, "sessionChanges", { protocol: protocol.name, location: protocol.location }),
-  }));
   const bgpChart = current?.history.flatMap((point) => [
     { group: "Established", date: new Date(point.timestamp), value: point.up }, { group: "Observed", date: new Date(point.timestamp), value: point.total },
   ]) ?? [];
@@ -160,8 +155,8 @@ export default function Dashboard({ page = "overview" }) {
         <div className="monitoring-grid">
           <div className="span-7" id="topology"><Panel title="Live BGP topology" description="Logical relationships derived from session telemetry, not physical geography.">{current ? <NetworkTopology protocols={protocols} stale={stale || collectorIssue} /> : <Empty loading={loading} error={Boolean(error)} />}</Panel></div>
           <div className="span-5"><Chart data={current} metric="sessionHistory" title="BGP availability" description="Established versus observed sessions. A missing exporter can reduce both counts." chartData={bgpChart} loading={loading && !current} /><div className="router-summary">{samples(current, "routers").map((row) => <div key={row.labels.location}><span>{row.labels.location}</span><State value={row.value == null ? null : row.value === 1} up="BIRD online" down="BIRD down" stale={stale} /></div>)}</div></div>
+          <div className="span-12" id="sessions"><RoutingProtocols data={current} loading={loading && !current} stale={stale} clock={clock} range={range} /></div>
           <div className="span-12"><Panel title="Session history" description="Each cell is a sampled state, not a continuous uptime guarantee. Gaps remain unfilled."><StateHistory data={current} metric="sessionHistory" loading={loading && !current} include={(labels) => protocols.some((protocol) => protocol.name === labels.protocol && protocol.location === labels.location)} /></Panel></div>
-          <div className="span-12" id="sessions"><Panel title="Routing protocols" description="BGP, RPKI, and supporting protocols. Availability and changes use 30-second logical session samples across pod replacements; transitions are not outage counts."><TelemetryTable title="Routing protocols" searchable pageSize={25} rows={sessionRows} empty={loading ? "Loading protocol state..." : "No protocols reported. Check collector health below."} columns={[["name", "Protocol"], ["location", "Location"], ["type", "Type"], ["up", "State", (value, row) => <State value={value} up={row.type === "BGP" ? "Established" : "Up"} stale={stale || (row.observed && clock - new Date(row.observed).getTime() > 180000)} />], ["availability", `Availability / ${range}`, percent], ["changes", "State changes", number], ["observed", "Last sample", time]]} /></Panel></div>
         </div>
       </section>}
 
