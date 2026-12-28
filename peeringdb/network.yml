@@ -22,14 +22,17 @@ info_unicast: false
 info_multicast: false
 info_ipv6: true
 info_never_via_route_servers: false
-notes: |-
-  ## IPv6 peering
+notes: '## IPv6 peering
+
   For peering, network operations, or abuse reports, email pmh_only@pmh.codes.
+
   For a new session, include your ASN and preferred exchange.
+
 
   [Peering console](https://bgp.pmh.codes/peering) · [Routing policy](https://as218822.net/peering/)
 
-  [Network configuration on GitHub](https://github.com/pmh-only/AS218822)
+
+  [Network configuration on GitHub](https://github.com/pmh-only/AS218822)'
 policy_url: https://as218822.net/peering/
 policy_general: Open
 policy_locations: Not Required
