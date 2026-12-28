@@ -31,7 +31,7 @@ objects:
       - name: nserver
         value: ns3.pmh.codes
       - name: ds-rdata
-        value: 31907 13 2 DF704AEDFA50BFC27BED9D70A1DD429288E993A2F3926085B85178CF9F5FFDDB
+        value: 58104 13 2 6A95958401CB08D09FAD3D64003DA5D37C2714F5945BDE0BC87B50007B910B08
       - link:
           href: https://rest.db.ripe.net/ripe/mntner/LAGRANGE-AUTO-MNT
           type: locator
