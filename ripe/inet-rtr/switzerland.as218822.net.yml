@@ -1,0 +1,33 @@
+objects:
+  object:
+  - attributes:
+      attribute:
+      - name: inet-rtr
+        value: switzerland.as218822.net
+      - name: descr
+        value: AS218822 Switzerland edge at FogIXP
+      - name: local-as
+        value: AS218822
+      - name: ifaddr
+        value: 185.44.82.152 masklen 32
+      - name: interface
+        value: 2001:7f8:ca:1::21:8822:1 masklen 64
+      - name: org
+        value: ORG-PMH3-RIPE
+      - name: admin-c
+        value: MP41209-RIPE
+      - name: tech-c
+        value: MP41209-RIPE
+      - name: notify
+        value: pmh_only@pmh.codes
+      - name: mnt-by
+        value: MINHYEOK-MNT
+      - name: source
+        value: RIPE
+    primary-key:
+      attribute:
+      - name: inet-rtr
+        value: switzerland.as218822.net
+    source:
+      id: ripe
+    type: inet-rtr

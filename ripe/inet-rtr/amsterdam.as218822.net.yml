@@ -1,0 +1,33 @@
+objects:
+  object:
+  - attributes:
+      attribute:
+      - name: inet-rtr
+        value: amsterdam.as218822.net
+      - name: descr
+        value: AS218822 Amsterdam edge at Frys-IX
+      - name: local-as
+        value: AS218822
+      - name: ifaddr
+        value: 167.104.55.129 masklen 32
+      - name: interface
+        value: 2001:7f8:10f::3:56c6:1 masklen 64
+      - name: org
+        value: ORG-PMH3-RIPE
+      - name: admin-c
+        value: MP41209-RIPE
+      - name: tech-c
+        value: MP41209-RIPE
+      - name: notify
+        value: pmh_only@pmh.codes
+      - name: mnt-by
+        value: MINHYEOK-MNT
+      - name: source
+        value: RIPE
+    primary-key:
+      attribute:
+      - name: inet-rtr
+        value: amsterdam.as218822.net
+    source:
+      id: ripe
+    type: inet-rtr

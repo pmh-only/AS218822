@@ -25,5 +25,11 @@ resources:
     name: AS218822:PRNG-UPSTREAMS
   - type: inet-rtr
     name: core.as218822.net
+  - type: inet-rtr
+    name: gre-gateway.as218822.net
+  - type: inet-rtr
+    name: amsterdam.as218822.net
+  - type: inet-rtr
+    name: switzerland.as218822.net
   - type: rtr-set
     name: AS218822:RTRS-ROUTERS

@@ -9,7 +9,13 @@ objects:
       - name: local-as
         value: AS218822
       - name: ifaddr
-        value: 158.179.174.47 masklen 32
+        value: 10.249.16.30 masklen 30
+      - name: ifaddr
+        value: 10.249.20.74 masklen 30
+      - name: interface
+        value: '2a06:9801:ff0:: masklen 128'
+      - name: remarks
+        value: IPv4 addresses are tunnel interfaces. The public loopback is IPv6 only.
       - link:
           href: https://rest.db.ripe.net/ripe/organisation/ORG-PMH3-RIPE
           type: locator

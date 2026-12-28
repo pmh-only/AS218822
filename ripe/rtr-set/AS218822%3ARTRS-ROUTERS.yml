@@ -8,6 +8,12 @@ objects:
         value: Routers operated by AS218822
       - name: members
         value: core.as218822.net
+      - name: members
+        value: gre-gateway.as218822.net
+      - name: members
+        value: amsterdam.as218822.net
+      - name: members
+        value: switzerland.as218822.net
       - link:
           href: https://rest.db.ripe.net/ripe/organisation/ORG-PMH3-RIPE
           type: locator
