@@ -1,7 +1,7 @@
 id: 113204
 net_id: 43433
 ixlan_id: 2274
-notes: EVIX New Zealand GRETAP connection
+notes: EVIX New Zealand VXLAN connection
 speed: 1000
 asn: 218822
 ipaddr4: null
