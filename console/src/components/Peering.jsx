@@ -115,7 +115,7 @@ export default function Peering({ protocols }) {
       <ol>
         <li><span>1</span><div><strong>Choose a shared LAN</strong><p>Both IPv6 addresses come from PeeringDB. We check them again when you submit.</p></div></li>
         <li><span>2</span><div><strong>Configure your router</strong><p>We provision our side automatically. Use direct IPv6 unicast eBGP with remote AS218822.</p></div></li>
-        <li><span>3</span><div><strong>Announce your own routes</strong><p>Only RPKI Valid origins from your ASN, /48 or shorter. Limit: 1,000 prefixes. We announce 2a06:9801:ff0::/44.</p></div></li>
+        <li><span>3</span><div><strong>Announce your own routes</strong><p>Send up to 1,000 RPKI Valid IPv6 prefixes, /12 through /48. The AS path may contain only your ASN. We announce 2a06:9801:ff0::/44.</p></div></li>
       </ol>
       <p className="tunnel-note"><a href="https://as218822.net/peering/">Read the peering policy</a></p>
     </aside>

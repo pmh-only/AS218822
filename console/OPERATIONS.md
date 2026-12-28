@@ -25,8 +25,8 @@ diagnostics are never added to the public response.
    permission to create peering sessions sees eligible ports. The server
    rechecks network authority and both operational IPv6 connections on submission.
    Each request records the PeeringDB user ID, network, exchange, addresses and
-   timestamps. Access tokens remain in memory for at most 15 minutes. Sign in
-   again after a console restart.
+   timestamps. PeeringDB sessions use an in-memory access token and expire
+   after at most 15 minutes. Sign in again after a console restart.
 
 `PEERING_DATABASE` points to `/var/lib/peering/sessions.sqlite` on a persistent
 volume. Keep one console replica with the Recreate strategy. Back up this
@@ -95,7 +95,7 @@ required unless `OIDC_ALLOW_ANY_AUTHENTICATED=true` is explicitly chosen.
 No provider credentials are bundled into the frontend, and this repository does
 not provision an identity provider or activate OIDC in production automatically.
 
-## Authentication Boundaries
+## OIDC Authentication Boundaries
 
 - Authorization code flow validates state, nonce, PKCE, issuer, audience, token
   expiry, and the ID token signature using the issuer's keys.
@@ -119,20 +119,18 @@ not provision an identity provider or activate OIDC in production automatically.
 | Endpoint | Access | Result |
 | --- | --- | --- |
 | `GET /healthz` | Public | Process health, independent of Prometheus or OIDC |
-| `GET /api/auth` | Public | Whether OIDC is configured and the current session's display name, expiry, and logout CSRF token |
+| `GET /api/auth` | Public | Whether OIDC is configured and the current session's display name, operator flag, expiry, and CSRF token |
 | `GET /api/status?range=6h` | Public | Network telemetry and compatible summary fields |
 | `GET /api/operator?range=6h` | Operator | Namespace and backing-node diagnostics |
 | `GET /auth/login` | OIDC enabled | Begin sign-in |
 | `GET /auth/callback` | OIDC enabled | Validate sign-in response |
-| `POST /auth/logout` | Operator | Clear local session (`X-CSRF-Token` required) |
+| `POST /auth/logout` | Signed-in OIDC user | Clear local session (`X-CSRF-Token` required) |
 
 Only `1h`, `6h`, and `24h` windows are accepted, at 60-, 300-, and 900-second
 resolution respectively. The default is `6h`. Unknown or duplicate query
 parameters are rejected. Query definitions and returned labels are fixed in
 `monitoring.mjs`. The telemetry endpoints are read-only and expose no arbitrary
-PromQL, Kubernetes access, logs, or secrets. Separate authenticated endpoints
-manage tunnels (`POST /api/tunnels`, `DELETE /api/tunnels/:id`) and bilateral
-sessions (`POST` and `DELETE /api/peering/:asn`).
+PromQL, Kubernetes access, logs, or secrets.
 
 Each `metrics` entry contains a label, `state` (`ok`, `empty`, or `error`), and
 sanitized series. Instant vectors carry `value` and `evaluatedAt`; history carries
@@ -170,6 +168,20 @@ counts, and routing-table contents are not currently collected. Overlay traffic
 is not total transit or necessarily unique traffic; host-network pod counters
 can include shared host traffic. Volume filesystem capacity is not necessarily
 the PVC's requested quota. Observed-sample availability is not a continuous SLA.
+
+## Tunnel and Peering API
+
+Tunnel and peering requests use separate sessions. For browser changes, send
+the matching session's CSRF token in `X-CSRF-Token` from the console origin.
+
+| Endpoint | Access | Result |
+| --- | --- | --- |
+| `GET /api/tunnels`, `POST /api/tunnels`, `DELETE /api/tunnels/:id` | Signed-in OIDC user | List, create, or revoke the user's own WireGuard tunnels |
+| `GET /api/peering` | Public | PeeringDB sign-in availability and the current peering session's name, eligible networks, and CSRF token |
+| `GET /auth/peeringdb/login`, `GET /auth/peeringdb/callback` | PeeringDB sign-in enabled | Begin and complete PeeringDB sign-in |
+| `GET /api/peering/:asn`, `POST /api/peering/:asn`, `DELETE /api/peering/:asn` | Verified PeeringDB user with network permissions | List shared ports and requests, request a session, or remove one with delete permission |
+| `POST /auth/peeringdb/logout` | Signed-in PeeringDB user | End the peering session |
+| `POST /api/peering/sync` | Router bearer token | Report the edge's inventory and fetch its desired sessions |
 
 ## Verification
 

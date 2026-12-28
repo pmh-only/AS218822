@@ -29,7 +29,7 @@ const policy = [
   {
     number: "03",
     title: "How we filter",
-    body: "Automated IX sessions accept only RPKI Valid IPv6 routes originated by the requesting ASN, with a 1,000-prefix limit. Full-table transit sessions reject RPKI Invalid routes. We review customer prefixes and origins against public registry data and maintain allowlists in version control.",
+    body: "Automated IX sessions accept up to 1,000 RPKI Valid IPv6 prefixes, /12 through /48. The AS path may contain only the requesting ASN. Full-table transit sessions reject RPKI Invalid routes. We review customer prefixes and origins against public registry data and maintain allowlists in version control.",
     items: [
       "Exact customer prefix and single-origin AS-path allowlists",
       "Customer prepending is allowed; third-party transit paths are not",
@@ -403,9 +403,9 @@ const policy = [
         </div>
         <div class="request-copy">
           <p>
-            Email us your ASN and preferred exchange, or use the peering console
-            when PeeringDB sign-in is available. Both networks need an active
-            IPv6 connection on the same exchange LAN for automatic setup.
+            Sign in with PeeringDB to request a session. Both networks need an
+            active IPv6 connection on the same exchange LAN for automatic setup.
+            For manual requests, email us your ASN and preferred exchange.
           </p>
           <p class="request-meta">Bilateral IPv6 peering</p>
           <a class="request-link" href="https://bgp.pmh.codes/peering">
