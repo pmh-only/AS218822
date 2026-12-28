@@ -209,3 +209,27 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Track PeeringDB changes"
           git push
+
+      - name: Compare operational IPv6 ports with router inventories
+        run: |
+          python - <<'PY'
+          import json
+          from ipaddress import IPv6Address
+          from pathlib import Path
+
+          # Report discrepancies after syncing so the mirror still reflects PeeringDB.
+          rows = json.loads(Path("/tmp/peeringdb-netixlan.json").read_text())["data"]
+          published = {
+              (int(row["ixlan_id"]), IPv6Address(row["ipaddr6"]))
+              for row in rows if row["operational"] and row["ipaddr6"]
+          }
+          configured = {
+              (int(lan), IPv6Address(address))
+              for path in Path("routing/edge").glob("*/bird/ix-lans.json")
+              for lan, address in json.loads(path.read_text())["lans"].items()
+          }
+          for lan, ip in sorted(published - configured):
+              print(f"::warning title=Check PeeringDB port::IX LAN {lan} lists {ip} as operational but no router lists this port.")
+          for lan, ip in sorted(configured - published):
+              print(f"::warning title=Check router port::IX LAN {lan} has {ip} configured but PeeringDB has no matching operational port.")
+          PY

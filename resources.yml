@@ -9,6 +9,8 @@ resources:
     name: ORG-PMH3-RIPE
   - type: inet6num
     name: 2a06:9801:ff0::/44
+  # LAGRANGE-AUTO-MNT controls the reverse delegation. Change NS or DS in
+  # https://lagrange.cloud/console, then sync this mirror from RIPE.
   - type: domain
     name: f.f.0.1.0.8.9.6.0.a.2.ip6.arpa
   - type: route6
