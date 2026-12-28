@@ -160,7 +160,7 @@
 .peering-form p { max-width: 65ch; }
 .peering-form .section-heading { margin: 0; flex-wrap: wrap; }
 .peering-form .cds--btn { justify-self: start; }
-.peering-form .cds--inline-notification { margin: 0; max-width: none; }
+.peering-form .cds--inline-notification { margin: 0; min-width: 0; max-width: none; }
 .peering-sessions { grid-column: 1 / -1; }
 .peering-sessions article, .peering-addresses { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; }
 .peering-sessions article { border-top: 1px solid var(--cds-border-subtle-01); margin-top: 1rem; padding-top: 1rem; justify-content: space-between; }
