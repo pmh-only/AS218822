@@ -85,7 +85,7 @@ export default function Peering({ protocols }) {
         <h2>Connect your network</h2>
         <p>Use a verified PeeringDB account with permission to create peering sessions. We’ll show the networks you manage and check where both networks have an active IPv6 port.</p>
         {auth.enabled ? <Button href="/auth/peeringdb/login" renderIcon={Login}>Sign in with PeeringDB</Button>
-          : <InlineNotification kind="warning" lowContrast hideCloseButton title="PeeringDB sign-in unavailable" subtitle="Automatic peering is currently offline. Please check back later." />}
+          : <InlineNotification kind="warning" lowContrast hideCloseButton title="PeeringDB sign-in unavailable" subtitle={<>Email <a href="mailto:pmh_only@pmh.codes">pmh_only@pmh.codes</a> with your ASN and preferred exchange to request peering.</>} />}
       </>}
       {user && <>
         <div className="section-heading"><strong>PeeringDB · {user.name}</strong>

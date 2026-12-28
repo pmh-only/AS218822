@@ -8,7 +8,7 @@ class MemoryStore {
   async update(change) { const result = change(structuredClone(this.connections)); this.connections = result.connections; return result.value; }
 }
 
-const env = { WIREGUARD_ENDPOINT: "158.179.174.47:51820", WIREGUARD_PUBLIC_KEY: "A".repeat(43) + "=", WIREGUARD_CLIENT_PREFIX: "2001:db8:1:2", WIREGUARD_CONNECTION_LIMIT: "2" };
+const env = { WIREGUARD_ENDPOINT: "192.0.2.1:51820", WIREGUARD_PUBLIC_KEY: "A".repeat(43) + "=", WIREGUARD_CLIENT_PREFIX: "2001:db8:1:2", WIREGUARD_CONNECTION_LIMIT: "2" };
 
 test("creates isolated random /128 tunnel configurations and never retains private keys", async () => {
   const store = new MemoryStore();
@@ -18,7 +18,7 @@ test("creates isolated random /128 tunnel configurations and never retains priva
   assert.match(first.address, /^2001:db8:1:2:(?:[0-9a-f]{4}:){3}[0-9a-f]{4}$/);
   assert.notEqual(first.address, second.address);
   assert.match(first.config, /AllowedIPs = ::\/0/);
-  assert.match(first.config, /Endpoint = 158\.179\.174\.47:51820/);
+  assert.ok(first.config.includes(`Endpoint = ${env.WIREGUARD_ENDPOINT}`));
   assert.doesNotMatch(JSON.stringify(store.connections), /PrivateKey/);
   assert.equal((await service.list("user-2")).connections.length, 0);
   await assert.rejects(service.create("user-1", "Third"), /up to 2/);

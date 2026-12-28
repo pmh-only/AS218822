@@ -16,7 +16,9 @@ We manually build and maintain exact IPv6 prefix and AS-path allowlists in versi
 
 The core originates 2a06:9801:ff0::/44. We accept only 2a0f:6284:b::/48 and 2a0f:6284:c::/48 from AS201423. The AS path must contain only AS201423 (prepending is allowed), and the route must be RPKI Valid. Customer routes are checked at ingress, on import to the core, and before external export.
 
-External exports are default-deny. The core can export the approved customer routes only when learned from the GRE gateway. The GRE gateway and Amsterdam edge export only our aggregate received from the core. Full-table transit imports reject defaults, local and specified special-purpose space, unexpected prefix lengths, empty or overlong AS paths, reserved or private ASNs, and RPKI Invalid origins. A separate default-only transit session permits just the exact IPv6 default.
+External exports are default-deny. The core can export approved customer routes to transit providers only when learned from the GRE gateway. The GRE gateway and the Amsterdam and Switzerland edges announce only our aggregate to external peers and transit providers.
+
+Full-table transit imports reject defaults, local and specified special-purpose space, unexpected prefix lengths, empty or overlong AS paths, reserved or private ASNs, and RPKI Invalid origins. The Route64 session (AS212895) accepts only `::/0`. Automated bilateral IX sessions accept up to 1,000 RPKI Valid IPv6 prefixes with an AS path containing only the requesting ASN.
 
 Adjacent operators can identify authorized announcements from https://as218822.net/peering/, the RIPE route6 and aut-num objects, and RIPE::AS218822:AS-PMHONLY. Our change procedure calls for notifying affected neighbors before they need to update their filters.
 
@@ -54,9 +56,9 @@ https://spoofer.caida.org/report.php?sessionkey=v2p36gxaburub6
 
 We use interface-specific source-prefix filters at customer and external routing boundaries. The customer WireGuard peer may source packets only from its two approved /48s and its exact peering /128. nftables enforces that boundary for both traffic addressed to the router and forwarded traffic. End-user peers authenticate through Tailscale, and the core rejects sources outside the Tailscale address ranges on that interface.
 
-The core and GRE gateway reject forged local infrastructure and tailnet sources on external ingress. Their external routing tunnels allow only our aggregate and authorized customer prefixes on egress, with explicitly allowed transport addresses limited to router-originated traffic. Egress checks run after source NAT. The Amsterdam edge also restricts sources it accepts from the core tunnel to the owned aggregate and the core's peering address for peering traffic.
+The core and GRE gateway reject forged local infrastructure and tailnet sources on external ingress. Their external routing tunnels allow only our aggregate and authorized customer prefixes on egress, with explicitly allowed transport addresses limited to router-originated traffic. Egress checks run after source NAT. The Amsterdam and Switzerland edges restrict sources on their core tunnels to our aggregate and the core's peering address for peering traffic.
 
-On December 12, 2026, we tested two distinct routed, non-NAT IPv6 segments behind the GRE gateway: 2a06:9801:ff0:100::/64 and 2a06:9801:ff0:101::/64. We enabled public anonymized sharing. Both CAIDA runs reported that outbound private and unrelated routable spoofing and inbound private and forged internal spoofing were blocked. Sources within each peer's authorized /64 are allowed by design.
+On December 12, 2026, we tested two routed, non-NAT IPv6 segments behind the GRE gateway: 2a06:9801:ff0:100::/64 and 2a06:9801:ff0:101::/64. We enabled public anonymized sharing. Both CAIDA runs reported that outbound private and unrelated routable spoofing and inbound private and forged internal spoofing were blocked. Each measurement peer could source its assigned /64. We retired both temporary routes after testing.
 
 Report for the other segment: https://spoofer.caida.org/report.php?sessionkey=2xnzsfn79v7dum
 
@@ -74,7 +76,7 @@ Yes, we facilitate global operational communication and coordination between net
 
 ### Describe your implementation of Action 3. (Confidential, required; 2,000 characters)
 
-Minhyeok Park is AS218822's operational contact. The public address pmh_only@pmh.codes is used for operational, peering, and abuse inquiries, including routing coordination and incident reports. RIPE publishes our administrative and technical contacts in the aut-num object and the abuse mailbox through role ACRO65594-RIPE. Our PeeringDB profile provides network information and points operators to our website and routing policy.
+Minhyeok Park is AS218822's operational contact. The public address pmh_only@pmh.codes is used for operational, peering, and abuse inquiries, including routing coordination and incident reports. RIPE publishes our administrative and technical contacts in the aut-num object and our organization's abuse mailbox through role ACRO65594-RIPE. The /44 assignment lists the sponsor's abuse role, LSRA2-RIPE. Our PeeringDB profile links to our website, routing policy and status dashboard.
 
 Our documented procedure calls for checking the published records and mailbox delivery monthly, updating the records whenever details change, and having the operator handle routing incidents and coordination requests received through those contacts.
 
@@ -102,7 +104,7 @@ The intended prefix/origin pairs are:
 - AS218822: 2a06:9801:ff0::/44 (core-originated aggregate) and 2a06:9801:ffa::/48 (cloud-managed more-specific).
 - AS201423: 2a0f:6284:b::/48 and 2a0f:6284:c::/48 (approved customer origins).
 
-Corresponding route6 objects are published in RIPE. All four pairs were checked as RPKI Valid on September 8, 2026. The aggregate's ROA authorizes only the /44; the cloud-managed /48 has its own origin authorization.
+Corresponding route6 objects are published in RIPE. All four pairs were checked as RPKI Valid on December 28, 2026. The aggregate's ROA authorizes only the /44; the cloud-managed /48 has its own origin authorization.
 
 - AS set: https://rest.db.ripe.net/ripe/as-set/AS218822:AS-PMHONLY
 - Route set: https://rest.db.ripe.net/ripe/route-set/AS218822:RS-PREFIXES

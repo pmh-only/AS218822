@@ -129,8 +129,10 @@ not provision an identity provider or activate OIDC in production automatically.
 Only `1h`, `6h`, and `24h` windows are accepted, at 60-, 300-, and 900-second
 resolution respectively. The default is `6h`. Unknown or duplicate query
 parameters are rejected. Query definitions and returned labels are fixed in
-`monitoring.mjs`; arbitrary PromQL, Kubernetes access, logs, secrets, and mutation
-endpoints are not provided.
+`monitoring.mjs`. The telemetry endpoints are read-only and expose no arbitrary
+PromQL, Kubernetes access, logs, or secrets. Separate authenticated endpoints
+manage tunnels (`POST /api/tunnels`, `DELETE /api/tunnels/:id`) and bilateral
+sessions (`POST` and `DELETE /api/peering/:asn`).
 
 Each `metrics` entry contains a label, `state` (`ok`, `empty`, or `error`), and
 sanitized series. Instant vectors carry `value` and `evaluatedAt`; history carries
