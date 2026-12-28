@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createAuth } from "./auth.mjs";
+import { createPeering } from "./peering.mjs";
 import { createMonitoring, ranges } from "./monitoring.mjs";
 import { createTunnelService, validCsrf } from "./tunnels.mjs";
 
@@ -12,6 +13,7 @@ const port = Number.parseInt(process.env.CONSOLE_LISTEN_PORT ?? "8080", 10);
 const prometheusUrl = (process.env.PROMETHEUS_URL ?? "http://prometheus.monitoring.svc.cluster.local:9090").replace(/\/$/, "");
 const publicDir = fileURLToPath(new URL("./dist/", import.meta.url));
 const auth = createAuth();
+const peering = createPeering();
 const monitoring = createMonitoring(prometheusUrl);
 const tunnels = createTunnelService();
 const trustedOrigin = process.env.OIDC_REDIRECT_URI ? new URL(process.env.OIDC_REDIRECT_URI).origin : null;
@@ -78,6 +80,9 @@ const server = createServer(async (request, response) => {
   let url;
   try { url = new URL(request.url, "http://console"); }
   catch { return respond(response, 400, "Bad request\n"); }
+  if (url.pathname === "/api/peering" || url.pathname.startsWith("/api/peering/") || url.pathname.startsWith("/auth/peeringdb/")) {
+    return peering.handle(request, response, respond, url, jsonBody);
+  }
   if (await auth.handle(request, response, respond, url.pathname)) return;
   if (url.pathname === "/api/tunnels" || url.pathname.startsWith("/api/tunnels/")) {
     const user = await auth.session(request);

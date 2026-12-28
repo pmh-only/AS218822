@@ -29,7 +29,7 @@ const policy = [
   {
     number: "03",
     title: "How we filter",
-    body: "Prefix and origin allowlists are reviewed against public registry data and maintained in version control, not automatically generated from IRR data. Public transit imports reject RPKI Invalid routes; customer routes must be RPKI Valid.",
+    body: "Automated IX sessions accept only RPKI Valid IPv6 routes originated by the requesting ASN, with a 1,000-prefix limit. Public transit imports reject RPKI Invalid routes. Customer prefix and origin allowlists are reviewed against public registry data and maintained in version control.",
     items: [
       "Exact customer prefix and single-origin AS-path allowlists",
       "Customer prepending is allowed; third-party transit paths are not",
@@ -397,20 +397,19 @@ const policy = [
       <section class="request shell" aria-labelledby="request-title">
         <div>
           <p class="kicker">Start a session</p>
-          <h2 id="request-title">Send the coordinates.</h2>
+          <h2 id="request-title">Peer at an exchange.</h2>
         </div>
         <div class="request-copy">
           <p>
-            Open a GitHub issue with your ASN, PeeringDB profile, IPv6 prefixes,
-            and expected maximum-prefix count. After approval, we generate both
-            sides of the WireGuard tunnel and encrypt your client configuration
-            to the SSH keys on your GitHub account.
+            Sign in with PeeringDB and choose your network and a shared exchange.
+            We check both IPv6 addresses and configure our side of the BGP session
+            automatically. You’ll see the neighbor address to configure on your router.
           </p>
-          <p class="request-meta">No WireGuard key or endpoint required</p>
-          <a class="request-link" href="https://github.com/pmh-only/AS218822/issues/new?template=peering.yml">
-            Open a peering request <span aria-hidden="true">-&gt;</span>
+          <p class="request-meta">Bilateral IPv6 peering</p>
+          <a class="request-link" href="https://bgp.pmh.codes/peering">
+            Request peering <span aria-hidden="true">-&gt;</span>
           </a>
-          <p class="request-note">Requests are verified through registry contact information and reviewed on a best-effort basis. An RSA or Ed25519 SSH key must be published on your GitHub account for encrypted delivery.</p>
+          <p class="request-note">You need permission to create peering sessions for your ASN in PeeringDB. Both networks must have an operational IPv6 connection on the same exchange LAN.</p>
         </div>
       </section>
     </main>

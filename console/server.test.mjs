@@ -34,7 +34,7 @@ async function start(context, env = {}) {
   mock.listen(0, "127.0.0.1");
   await once(mock, "listening");
   context.after(() => mock.close());
-  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("OIDC_")));
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(OIDC_|PEERING)/.test(key)));
   const child = spawn(process.execPath, ["server.mjs"], {
     cwd: import.meta.dirname,
     env: { ...cleanEnv, CONSOLE_HOST: "127.0.0.1", CONSOLE_LISTEN_PORT: "0", PROMETHEUS_URL: `http://127.0.0.1:${mock.address().port}`, ...env },
@@ -66,6 +66,9 @@ test("serves curated public telemetry, actual sample times, and bounded windows"
   for (const path of ["/api/status?range=7d", "/api/status?query=up", "/api/status?range=1h&range=24h"]) assert.equal((await fetch(`${url}${path}`)).status, 400);
   assert.equal((await fetch(`${url}/api/query?query=up`)).status, 404);
   assert.deepEqual(await (await fetch(`${url}/api/auth`)).json(), { enabled: false, user: null });
+  assert.deepEqual(await (await fetch(`${url}/api/peering`)).json(), { enabled: false, user: null });
+  assert.equal((await fetch(`${url}/auth/peeringdb/login`)).status, 503);
+  assert.equal((await fetch(`${url}/api/peering/sync`, { method: "POST", body: "{}" })).status, 403);
   assert.equal((await fetch(`${url}/api/tunnels`)).status, 401);
   assert.equal((await fetch(`${url}/api/tunnels`, { method: "POST" })).status, 401);
   assert.equal((await fetch(`${url}/api/operator`)).status, 401);

@@ -29,7 +29,6 @@ table inet as218822_sav {
     counter portal_denied { }
     chain stub_source {
         type filter hook prerouting priority -300; policy accept;
-        iifname "gh*" jump github_peers
         iifname "verix-wg" ip saddr 10.253.24.1 ip daddr 10.253.24.2 udp dport 4789 return
         iifname "verix-wg" counter name ingress_spoof drop
         iifname "verix" icmpv6 type { nd-router-advert, nd-redirect } drop
@@ -54,9 +53,6 @@ table inet as218822_sav {
         iifname "portal" ip6 daddr != 2000::/3 counter name portal_denied drop
     }
 
-    chain github_peers {
-        # PEERING_AUTOMATION_INSERT
-    }
     chain egress {
         type filter hook postrouting priority 110; policy accept;
         oifname $upstreams jump upstream_source

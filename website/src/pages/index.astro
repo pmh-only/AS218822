@@ -177,6 +177,7 @@ const apiUrl = import.meta.env.PUBLIC_LOOKING_GLASS_API_URL ?? "https://lg.pmh.c
 
       .links {
         display: flex;
+        flex-wrap: wrap;
         gap: 1.25rem;
         margin-top: 2.2rem;
       }
@@ -224,6 +225,7 @@ const apiUrl = import.meta.env.PUBLIC_LOOKING_GLASS_API_URL ?? "https://lg.pmh.c
             <p>Inspect live BGP routes and test IPv6 reachability from the AS218822 core router in Asia Pacific.</p>
             <div class="links">
               <a href="/peering/">Peering policy</a>
+              <a href="https://bgp.pmh.codes/peering">Request peering</a>
               <a href="https://www.peeringdb.com/net/43433">PeeringDB</a>
               <a href="https://github.com/pmh-only/AS218822">Source</a>
             </div>

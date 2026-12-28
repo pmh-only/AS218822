@@ -1,8 +1,49 @@
 # Console Operations
 
-The console combines public network telemetry with an optional, authenticated
-operator section. Both are read-only. Private diagnostics are never added to the
-public response, even when its caller is signed in.
+The console combines read-only public and operator telemetry with separate
+authenticated services for IP tunnels and bilateral IX peering. Private
+diagnostics are never added to the public response.
+
+## Activate bilateral peering
+
+1. [Register a PeeringDB client](https://www.peeringdb.com/oauth2/applications/)
+   with confidential authorization code flow, an OIDC algorithm and the callback
+   `https://bgp.pmh.codes/auth/peeringdb/callback`. The service uses PKCE S256
+   and the `profile networks` scopes. Console OIDC access grants no peering rights.
+2. Add `PEERINGDB_CLIENT_ID`, `PEERINGDB_CLIENT_SECRET` and a separate random
+   `PEERING_GRE_GATEWAY_TOKEN` to the existing Vault KV `secret/as218822/console-oidc`,
+   preserving its other keys. Use 32 random bytes encoded as hex for each router
+   token. The GRE gateway receives only its own token as `PEERING_ROUTER_TOKEN`.
+   After Vault sync, roll out the console and gateway through GitOps to pick up
+   changed environment variables. Missing credentials leave sign-in disabled.
+3. To activate Frys-IX or FogIXP, also set `PEERING_AMSTERDAM_TOKEN` or
+   `PEERING_SWITZERLAND_TOKEN` in that Vault entry. Supply the corresponding
+   `PEERING_ROUTER_TOKEN` through the edge's private Compose `env_file` and
+   deploy the updated edge image. Each enabled router needs outbound HTTPS to
+   `bgp.pmh.codes`. Never commit tokens or `.env.keys`.
+4. Verify `/peering` shows the sign-in button and a verified network with
+   permission to create peering sessions sees eligible ports. The server
+   rechecks network authority and both operational IPv6 connections on submission.
+   Each request records the PeeringDB user ID, network, exchange, addresses and
+   timestamps. Access tokens remain in memory for at most 15 minutes. Sign in
+   again after a console restart.
+
+`PEERING_DATABASE` points to `/var/lib/peering/sessions.sqlite` on a persistent
+volume. Keep one console replica with the Recreate strategy. Back up this
+database before replacing its volume. A fresh database represents zero desired
+sessions. The service checks one due membership pair per minute, normally after
+six hours. A confirmed mismatch suspends the session until the exact pair
+returns. API errors keep the previous decision and retry after 15 minutes.
+
+Routers report their `bird/ix-lans.json` addresses and static neighbors to
+`POST /api/peering/sync` every 30 seconds. Only routers seen within 90 seconds
+can receive new requests. Each router validates the returned ASN, local address,
+remote /64 and uniqueness, renders a separate runtime include, parses the full
+BIRD configuration and reloads only on changes. A failed sync preserves the
+running configuration. After a router restart dynamic sessions resume on the
+first successful sync. Check `ix_<LAN>_as<ASN>_v6` in Routing for BGP state.
+The peer must configure their end. Delete permission in PeeringDB is required
+to remove a requested session. Hand-written sessions are managed separately.
 
 ## Runtime Configuration
 

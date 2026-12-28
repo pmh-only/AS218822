@@ -5,13 +5,15 @@ import NetworkTopology from "./NetworkTopology.jsx";
 import OperatorMonitoring from "./OperatorMonitoring.jsx";
 import RoutingProtocols from "./RoutingProtocols.jsx";
 import TunnelService from "./TunnelService.jsx";
+import Peering from "./Peering.jsx";
 import { Chart, Empty, Metric, Panel, State, StateHistory, TelemetryTable, duration, number, rate, reading, samples, time, total } from "./MonitoringWidgets.jsx";
 import "./Dashboard.css";
 
-const navigation = [["overview", "/", "Overview"], ["tunnels", "/tunnels", "IP tunnels"], ["routing", "/routing", "Routing"], ["traffic", "/traffic", "Traffic"], ["validation", "/validation", "RPKI & probes"], ["workloads", "/workloads", "Workloads"], ["operator", "/operator", "Operator"], ["sources", "/sources", "Data sources"]];
+const navigation = [["overview", "/", "Overview"], ["tunnels", "/tunnels", "IP tunnels"], ["peering", "/peering", "Peering"], ["routing", "/routing", "Routing"], ["traffic", "/traffic", "Traffic"], ["validation", "/validation", "RPKI & probes"], ["workloads", "/workloads", "Workloads"], ["operator", "/operator", "Operator"], ["sources", "/sources", "Data sources"]];
 const pages = {
   overview: ["Network operations", "Live routing, reachability, and infrastructure telemetry for AS218822."],
   tunnels: ["Personal IPv6 tunnel", "Create a WireGuard connection with a random, globally routed IPv6 address."],
+  peering: ["Request peering", "Set up a bilateral IPv6 BGP session with AS218822 at a shared internet exchange."],
   routing: ["Routing health", "Current protocol state and sampled stability across every reporting location."],
   traffic: ["Traffic & transport", "Tailscale overlay measurements only, not total BGP transit. Rates use a five-minute average."],
   validation: ["Reachability & route validation", "External IPv6 checks and the RPKI cache used by the routing daemons."],
@@ -130,7 +132,7 @@ export default function Dashboard({ page = "overview" }) {
   const [title, description] = pages[page] ?? pages.overview;
 
   return <Theme theme="g100">
-    <Header aria-label="AS218822 network console"><SkipToContent /><HeaderName href="/" prefix="AS218822">Network console</HeaderName><div className="header-access"><Tag type={operatorSession ? "purple" : "gray"} size="sm">{operatorSession ? "Operator access" : sessionValid ? "User access" : "Public / read-only"}</Tag></div></Header>
+    <Header aria-label="AS218822 network console"><SkipToContent /><HeaderName href="/" prefix="AS218822">Network console</HeaderName><div className="header-access"><Tag type={operatorSession ? "purple" : "gray"} size="sm">{page === "peering" ? "PeeringDB" : operatorSession ? "Operator access" : sessionValid ? "User access" : "Public / read-only"}</Tag></div></Header>
     <Content id="main-content" className="dashboard">
       <section className="dashboard-intro"><div><h1>{title}</h1><p>{description}</p></div><div className="snapshot-status" aria-live="polite"><Tag type={stale ? "red" : current ? "gray" : "gray"}>{stale ? "Stale snapshot" : current ? `Updated ${time(current.generatedAt)}` : loading ? "Connecting" : "Telemetry unavailable"}</Tag><span>{current ? `${duration(age)} ago` : "Waiting for monitoring data"}</span></div></section>
       <div className="dashboard-toolbar"><nav aria-label="Console pages">{navigation.filter(([id]) => id !== "operator" || !sessionValid || operatorSession).map(([id, href, name]) => <a href={href} key={id} aria-current={page === id ? "page" : undefined}>{name}</a>)}</nav><div className="telemetry-controls"><Select id="time-window" labelText="History window" hideLabel value={range} onChange={(event) => setRange(event.target.value)} size="sm"><SelectItem value="1h" text="Last 1 hour" /><SelectItem value="6h" text="Last 6 hours" /><SelectItem value="24h" text="Last 24 hours" /></Select><Toggle id="auto-refresh" size="sm" labelText="Automatic refresh" hideLabel toggled={autoRefresh} labelA="Paused" labelB="Every 30s" onToggle={setAutoRefresh} /><Button size="sm" kind="secondary" renderIcon={Renew} disabled={loading} onClick={() => setRefresh((value) => value + 1)}>{loading ? "Refreshing" : "Refresh"}</Button></div></div>
@@ -150,6 +152,7 @@ export default function Dashboard({ page = "overview" }) {
       </div>}
 
       {page === "tunnels" && <section aria-label="IP tunnel service" className="dashboard-section dashboard-section--page"><TunnelService auth={auth} sessionValid={sessionValid} /></section>}
+      {page === "peering" && <Peering protocols={stale ? [] : protocols} />}
 
       {page === "routing" && <section aria-label="Routing health" className="dashboard-section dashboard-section--page"><div className="page-context"><Tag type="gray">{range} window</Tag></div>
         <div className="monitoring-grid">

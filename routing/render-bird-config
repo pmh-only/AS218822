@@ -8,6 +8,7 @@ runtime_gre=/run/bird/gre
 runtime_zerotier=/run/bird/zerotier
 wireguard_configs=
 wireguard_peer_watcher_pid=
+ix_watcher_pid=
 gre_interfaces=
 zerotier_configs=
 zerotier_pid=
@@ -350,6 +351,10 @@ configure_anycast_return_paths() {
 }
 
 cleanup() {
+    if [ -n "$ix_watcher_pid" ]; then
+        kill -TERM "$ix_watcher_pid" 2>/dev/null || true
+        wait "$ix_watcher_pid" 2>/dev/null || true
+    fi
     if [ -n "$wireguard_peer_watcher_pid" ]; then
         kill -TERM "$wireguard_peer_watcher_pid" 2>/dev/null || true
         wait "$wireguard_peer_watcher_pid" 2>/dev/null || true
@@ -472,6 +477,10 @@ fi
 
 bird -f -c /etc/bird/bird.conf -s /run/bird/bird.ctl &
 bird_pid=$!
+if [ -n "${PEERING_ROUTER_TOKEN:-}" ] && [ -f /etc/bird/ix-lans.json ]; then
+    python3 -B /usr/local/bin/ix_peering.py &
+    ix_watcher_pid=$!
+fi
 if wait "$bird_pid"; then
     status=0
 else

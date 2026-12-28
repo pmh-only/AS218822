@@ -154,6 +154,19 @@
 .tunnel-signin { display: flex; justify-content: space-between; align-items: center; gap: 2rem; min-height: 14rem; }
 .tunnel-signin p { max-width: 65ch; }
 .tunnel-wait { padding: 2rem; }
+.peering-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); gap: 1rem; }
+.peering-form, .peering-sessions { min-width: 0; background: var(--cds-layer-01); padding: 1.5rem; }
+.peering-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; }
+.peering-form p { max-width: 65ch; }
+.peering-form .section-heading { margin: 0; flex-wrap: wrap; }
+.peering-form .cds--btn { justify-self: start; }
+.peering-form .cds--inline-notification { margin: 0; max-width: none; }
+.peering-sessions { grid-column: 1 / -1; }
+.peering-sessions article, .peering-addresses { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; }
+.peering-sessions article { border-top: 1px solid var(--cds-border-subtle-01); margin-top: 1rem; padding-top: 1rem; justify-content: space-between; }
+.peering-addresses dt { color: var(--cds-text-secondary); font-size: 0.75rem; margin-bottom: 0.5rem; }
+.peering-layout { overflow-wrap: anywhere; }
+@media (max-width: 54rem) { .peering-layout { grid-template-columns: minmax(0, 1fr); } }
 .registry-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem 2.5rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--cds-border-subtle-01); font-size: 0.75rem; color: var(--cds-text-secondary); line-height: 1.5; }
 .registry-footer > div { display: flex; flex-direction: column; gap: 0.25rem; }
 .registry-footer strong { color: var(--cds-text-primary); }
