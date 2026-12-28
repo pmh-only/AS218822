@@ -65,31 +65,34 @@ objects:
       - name: remarks
         value: 'Routing security policy: https://as218822.net/peering/'
       - name: remarks
-        value: 'Public route imports are subject to prefix, AS path and RPKI checks.'
+        value: Public route imports are subject to prefix, AS path and RPKI checks.
       - name: remarks
-        value: 'HE AS393338 receives a public routing table for observation only.'
+        value: HE AS393338 receives a public routing table for observation only.
       - name: remarks
-        value: 'VER-IX uses a private route server ASN (AS65213) on its exchange LAN.'
+        value: VER-IX uses a private route server ASN (AS65213) on its exchange LAN.
       - name: notify
         value: pmh_only@pmh.codes
       - name: created
         value: '2026-08-31T07:17:22Z'
       - name: last-modified
-        value: '2026-12-12T06:49:00Z'
+        value: '2026-12-28T13:48:26Z'
       - name: source
         value: RIPE
       - name: mp-import
         value: afi ipv6.unicast from AS47272 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS47272 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44, 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
+        value: afi ipv6.unicast to AS47272 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44,
+          2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-import
         value: afi ipv6.unicast from AS209533 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS209533 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44, 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
+        value: afi ipv6.unicast to AS209533 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44,
+          2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-import
         value: afi ipv6.unicast from AS212895 accept { ::/0 }
       - name: mp-export
-        value: afi ipv6.unicast to AS212895 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44, 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
+        value: afi ipv6.unicast to AS212895 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44,
+          2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-import
         value: afi ipv6.unicast from AS16509 accept ANY
       - name: mp-export
@@ -111,7 +114,8 @@ objects:
       - name: mp-export
         value: afi ipv6.unicast to AS41051 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
-        value: afi ipv6.unicast from AS201423 accept AS201423 AND { 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
+        value: afi ipv6.unicast from AS201423 accept AS201423 AND { 2a0f:6284:b::/48,
+          2a0f:6284:c::/48 }
       - name: mp-export
         value: afi ipv6.unicast to AS201423 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
@@ -163,11 +167,13 @@ objects:
       - name: mp-export
         value: afi ipv6.unicast to AS36231 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
-        value: afi ipv6.unicast from AS219079 accept AS219079 AND { 2a06:9801:f44::/48 }
+        value: afi ipv6.unicast from AS219079 accept AS219079 AND { 2a06:9801:f44::/48
+          }
       - name: mp-export
         value: afi ipv6.unicast to AS219079 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
-        value: afi ipv6.unicast from AS402602 accept AS402602 AND { 2620:35:2000::/48 }
+        value: afi ipv6.unicast from AS402602 accept AS402602 AND { 2620:35:2000::/48
+          }
       - name: mp-export
         value: afi ipv6.unicast to AS402602 announce { 2a06:9801:ff0::/44 }
     link:
