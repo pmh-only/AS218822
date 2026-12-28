@@ -59,11 +59,17 @@ objects:
         referenced-type: mntner
         value: MINHYEOK-MNT
       - name: remarks
-        value: 'NOC: https://as218822.net'
+        value: 'NOC, peering and abuse: pmh_only@pmh.codes'
       - name: remarks
         value: 'Peering policy: Open'
       - name: remarks
         value: 'Routing security policy: https://as218822.net/peering/'
+      - name: remarks
+        value: 'Public route imports are subject to prefix, AS path and RPKI checks.'
+      - name: remarks
+        value: 'HE AS393338 receives a public routing table for observation only.'
+      - name: remarks
+        value: 'VER-IX uses a private route server ASN (AS65213) on its exchange LAN.'
       - name: notify
         value: pmh_only@pmh.codes
       - name: created
@@ -75,19 +81,15 @@ objects:
       - name: mp-import
         value: afi ipv6.unicast from AS47272 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS47272 announce AS218822:AS-PMHONLY
+        value: afi ipv6.unicast to AS47272 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44, 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-import
         value: afi ipv6.unicast from AS209533 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS209533 announce AS218822:AS-PMHONLY
+        value: afi ipv6.unicast to AS209533 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44, 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-import
-        value: afi ipv6.unicast from AS212895 accept ANY
+        value: afi ipv6.unicast from AS212895 accept { ::/0 }
       - name: mp-export
-        value: afi ipv6.unicast to AS212895 announce AS218822:AS-PMHONLY
-      - name: mp-import
-        value: afi ipv6.unicast from AS20473 accept ANY
-      - name: mp-export
-        value: afi ipv6.unicast to AS20473 announce AS218822:AS-PMHONLY
+        value: afi ipv6.unicast to AS212895 announce AS218822:AS-PMHONLY AND { 2a06:9801:ff0::/44, 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-import
         value: afi ipv6.unicast from AS16509 accept ANY
       - name: mp-export
@@ -103,43 +105,71 @@ objects:
       - name: mp-import
         value: afi ipv6.unicast from AS24381 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS24381 announce AS218822:AS-PMHONLY
+        value: afi ipv6.unicast to AS24381 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS41051 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS41051 announce AS218822
+        value: afi ipv6.unicast to AS41051 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
-        value: afi ipv6.unicast from AS201423 accept AS201423
+        value: afi ipv6.unicast from AS201423 accept AS201423 AND { 2a0f:6284:b::/48, 2a0f:6284:c::/48 }
       - name: mp-export
-        value: afi ipv6.unicast to AS201423 announce AS218822
+        value: afi ipv6.unicast to AS201423 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS203168 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS203168 announce AS218822
+        value: afi ipv6.unicast to AS203168 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS35708 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS35708 announce AS218822
+        value: afi ipv6.unicast to AS35708 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS140961 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS140961 announce AS218822
+        value: afi ipv6.unicast to AS140961 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS137933 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS137933 announce AS218822
+        value: afi ipv6.unicast to AS137933 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS209762 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS209762 announce AS218822
+        value: afi ipv6.unicast to AS209762 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS34927 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS34927 announce AS218822
+        value: afi ipv6.unicast to AS34927 announce { 2a06:9801:ff0::/44 }
       - name: mp-import
         value: afi ipv6.unicast from AS6939 accept ANY
       - name: mp-export
-        value: afi ipv6.unicast to AS6939 announce AS218822
+        value: afi ipv6.unicast to AS6939 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS56393 accept ANY
+      - name: mp-export
+        value: afi ipv6.unicast to AS56393 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS47498 accept ANY
+      - name: mp-export
+        value: afi ipv6.unicast to AS47498 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS401009 accept ANY
+      - name: mp-export
+        value: afi ipv6.unicast to AS401009 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS212513 accept AS212513:AS-OSNET-DC
+      - name: mp-export
+        value: afi ipv6.unicast to AS212513 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS36231 accept AS36231:AS-ALL
+      - name: mp-export
+        value: afi ipv6.unicast to AS36231 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS219079 accept AS219079 AND { 2a06:9801:f44::/48 }
+      - name: mp-export
+        value: afi ipv6.unicast to AS219079 announce { 2a06:9801:ff0::/44 }
+      - name: mp-import
+        value: afi ipv6.unicast from AS402602 accept AS402602 AND { 2620:35:2000::/48 }
+      - name: mp-export
+        value: afi ipv6.unicast to AS402602 announce { 2a06:9801:ff0::/44 }
     link:
       href: https://rest.db.ripe.net/ripe/aut-num/AS218822
       type: locator

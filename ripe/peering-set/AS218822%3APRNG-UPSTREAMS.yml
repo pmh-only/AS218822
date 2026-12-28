@@ -5,7 +5,7 @@ objects:
       - name: peering-set
         value: AS218822:PRNG-UPSTREAMS
       - name: descr
-        value: IPv6 upstreams and route servers for AS218822
+        value: IPv6 upstreams and public route server ASNs for AS218822
       - name: mp-peering
         value: AS47272
       - name: mp-peering
@@ -13,7 +13,7 @@ objects:
       - name: mp-peering
         value: AS212895
       - name: mp-peering
-        value: AS20473
+        value: AS34927
       - name: mp-peering
         value: AS16509
       - name: mp-peering
@@ -34,6 +34,12 @@ objects:
         value: AS137933
       - name: mp-peering
         value: AS209762
+      - name: mp-peering
+        value: AS56393
+      - name: mp-peering
+        value: AS47498
+      - name: mp-peering
+        value: AS401009
       - link:
           href: https://rest.db.ripe.net/ripe/organisation/ORG-PMH3-RIPE
           type: locator
