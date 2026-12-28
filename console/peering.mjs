@@ -9,8 +9,12 @@ const token = () => randomBytes(32).toString("base64url");
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
 const publicAsn = (n) => positive(n) && n < 4200000000 && ![23456, 218822].includes(n)
   && (n < 64496 || n >= 65552);
-const ipv6 = (ip) => typeof ip === "string" && /^[23][\da-f:]+$/i.test(ip) && isIPv6(ip)
+const canonicalIPv6 = (ip) => typeof ip === "string" && /^[\da-f:]+$/i.test(ip) && isIPv6(ip)
   ? new URL(`http://[${ip}]`).hostname.slice(1, -1) : null;
+function ipv6(ip) {
+  const address = canonicalIPv6(ip);
+  return address && /^[23]/.test(address) ? address : null;
+}
 
 function managedNetworks(profile) {
   if (profile?.verified_user !== true || !positive(profile.id) || !Array.isArray(profile.networks)) return [];
@@ -128,9 +132,10 @@ export function createPeering({ env = process.env, request = fetch, now = Date.n
         const router = edges.get(edge);
         if (!db || !router || !validCsrf({ csrf: `Bearer ${router.secret}` }, req.headers.authorization)) return fail(403, "Unauthorized router");
         if (!lans || !Object.keys(lans).length || !Object.keys(lans).every((key) => /^[1-9]\d*$/.test(key))
-            || !Array.isArray(reserved) || !Object.values(lans).every(ipv6) || !reserved.every(ipv6)) return fail(400, "Invalid inventory");
+            || !Array.isArray(reserved) || !Object.values(lans).every(ipv6) || !reserved.every(canonicalIPv6)) return fail(400, "Invalid inventory");
         router.lans = Object.fromEntries(Object.entries(lans).map(([lan, ip]) => [lan, ipv6(ip)]));
-        router.reserved = new Set(reserved.map(ipv6));
+        // Static neighbors include private core links; they can only exclude addresses.
+        router.reserved = new Set(reserved.map(canonicalIPv6));
         router.seen = now();
         const sessions = db.prepare("SELECT asn, lan, source, remote FROM sessions WHERE edge=? AND suspended=0 ORDER BY lan, asn").all(edge)
           .filter((s) => router.lans[s.lan] === s.source && !router.reserved.has(s.remote));

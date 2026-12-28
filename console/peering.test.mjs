@@ -10,7 +10,7 @@ const origin = "https://bgp.pmh.codes";
 const lan = { id: 113080, net_id: 43433, asn: 218822, status: "ok", operational: true,
   ix_id: 2447, ixlan_id: 2447, ipaddr6: "2001:7f8:d0::3:56c6:1", name: "4IXP" };
 const peer = { ...lan, id: 323, net_id: 8, asn: 13335, ipaddr6: "2001:7f8:d0::a" };
-const edge = { edge: "gre-gateway", lans: { 2447: lan.ipaddr6 }, reserved: ["2001:7f8:d0::b"] };
+const edge = { edge: "gre-gateway", lans: { 2447: lan.ipaddr6 }, reserved: ["2001:7f8:d0::b", "fd00:218:822:100::"] };
 const routerToken = "t".repeat(32);
 
 function setup(t) {
@@ -94,8 +94,10 @@ test("only active matching LANs, edge inventory and exact previously selected ad
   const { state, login, sync, sessions } = setup(t);
   await login();
   assert.equal((await sync(edge, "wrong")).status, 403);
+  assert.equal((await sync({ ...edge, lans: { 2447: "fd00:218:822:100::" } })).status, 400);
+  assert.equal((await sync({ ...edge, reserved: ["invalid"] })).status, 400);
   assert.deepEqual((await sessions()).body.choices, []);
-  await sync();
+  assert.equal((await sync()).status, 200);
   const { key } = (await sessions()).body.choices[0];
   for (const change of [{ status: "deleted" }, { operational: false }, { ixlan_id: 8 }, { ix_id: 9 },
     { net_id: 9 }, { asn: 22 }, { ipaddr6: "1.1.1.1" }, { ipaddr6: "2001:7f8:d0::a%eth0" },
