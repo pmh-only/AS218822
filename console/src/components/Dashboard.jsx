@@ -6,12 +6,14 @@ import OperatorMonitoring from "./OperatorMonitoring.jsx";
 import RoutingProtocols from "./RoutingProtocols.jsx";
 import TunnelService from "./TunnelService.jsx";
 import Peering from "./Peering.jsx";
+import LookingGlass from "./LookingGlass.jsx";
 import { Chart, Empty, Metric, Panel, State, StateHistory, TelemetryTable, duration, number, rate, reading, samples, time, total } from "./MonitoringWidgets.jsx";
 import "./Dashboard.css";
 
-const navigation = [["overview", "/", "Overview"], ["tunnels", "/tunnels", "IP tunnels"], ["peering", "/peering", "Peering"], ["routing", "/routing", "Routing"], ["traffic", "/traffic", "Traffic"], ["validation", "/validation", "RPKI & probes"], ["workloads", "/workloads", "Workloads"], ["operator", "/operator", "Operator"], ["sources", "/sources", "Data sources"]];
+const navigation = [["overview", "/", "Overview"], ["looking-glass", "/looking-glass", "Looking glass"], ["tunnels", "/tunnels", "IP tunnels"], ["peering", "/peering", "Peering"], ["routing", "/routing", "Routing"], ["traffic", "/traffic", "Traffic"], ["validation", "/validation", "RPKI & probes"], ["workloads", "/workloads", "Workloads"], ["operator", "/operator", "Operator"], ["sources", "/sources", "Data sources"]];
 const pages = {
   overview: ["Network operations", "Live routing, reachability, and infrastructure telemetry for AS218822."],
+  "looking-glass": ["Looking glass", "Inspect BGP routes and test IPv6 reachability from the AS218822 core router in Asia Pacific."],
   tunnels: ["Personal IPv6 tunnel", "Create a WireGuard connection with a random, globally routed IPv6 address."],
   peering: ["Request peering", "Set up a bilateral IPv6 BGP session with AS218822 at a shared internet exchange."],
   routing: ["Routing health", "Current protocol state and sampled stability across every reporting location."],
@@ -23,6 +25,7 @@ const pages = {
 };
 
 export default function Dashboard({ page = "overview" }) {
+  const showTelemetry = page !== "looking-glass";
   const [data, setData] = useState(null);
   const [operator, setOperator] = useState(null);
   const [auth, setAuth] = useState(null);
@@ -68,7 +71,7 @@ export default function Dashboard({ page = "overview" }) {
       busy = true;
       controller = new AbortController();
       setLoading(true);
-      const publicRequest = get(`/api/status?range=${range}`).then((body) => {
+      const publicRequest = showTelemetry && get(`/api/status?range=${range}`).then((body) => {
         if (!disposed) { setData(body); setError(""); }
       }).catch((reason) => { if (!disposed) setError(reason.message); });
       const privateRequest = get("/api/auth").then(async (session) => {
@@ -90,13 +93,13 @@ export default function Dashboard({ page = "overview" }) {
       if (!disposed) setLoading(false);
     }
     load();
-    const timer = autoRefresh ? window.setInterval(() => { if (!document.hidden) load(); }, 30000) : null;
+    const timer = showTelemetry && autoRefresh ? window.setInterval(() => { if (!document.hidden) load(); }, 30000) : null;
     const onVisible = () => { if (!document.hidden && autoRefresh) load(); };
     const onPageShow = (event) => { if (event.persisted) { setOperator(null); load(); } };
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("pageshow", onPageShow);
     return () => { disposed = true; controller?.abort(); if (timer) window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("pageshow", onPageShow); };
-  }, [range, refresh, autoRefresh, page]);
+  }, [range, refresh, autoRefresh, page, showTelemetry]);
 
   async function logout() {
     setSigningOut(true);
@@ -134,8 +137,18 @@ export default function Dashboard({ page = "overview" }) {
   return <Theme theme="g100">
     <Header aria-label="AS218822 network console"><SkipToContent /><HeaderName href="/" prefix="AS218822">Network console</HeaderName><div className="header-access"><Tag type={operatorSession ? "purple" : "gray"} size="sm">{page === "peering" ? "PeeringDB" : operatorSession ? "Operator access" : sessionValid ? "User access" : "Public / read-only"}</Tag></div></Header>
     <Content id="main-content" className="dashboard">
-      <section className="dashboard-intro"><div><h1>{title}</h1><p>{description}</p></div><div className="snapshot-status" aria-live="polite"><Tag type={stale ? "red" : current ? "gray" : "gray"}>{stale ? "Stale snapshot" : current ? `Updated ${time(current.generatedAt)}` : loading ? "Connecting" : "Telemetry unavailable"}</Tag><span>{current ? `${duration(age)} ago` : "Waiting for monitoring data"}</span></div></section>
-      <div className="dashboard-toolbar"><nav aria-label="Console pages">{navigation.filter(([id]) => id !== "operator" || !sessionValid || operatorSession).map(([id, href, name]) => <a href={href} key={id} aria-current={page === id ? "page" : undefined}>{name}</a>)}</nav><div className="telemetry-controls"><Select id="time-window" labelText="History window" hideLabel value={range} onChange={(event) => setRange(event.target.value)} size="sm"><SelectItem value="1h" text="Last 1 hour" /><SelectItem value="6h" text="Last 6 hours" /><SelectItem value="24h" text="Last 24 hours" /></Select><Toggle id="auto-refresh" size="sm" labelText="Automatic refresh" hideLabel toggled={autoRefresh} labelA="Paused" labelB="Every 30s" onToggle={setAutoRefresh} /><Button size="sm" kind="secondary" renderIcon={Renew} disabled={loading} onClick={() => setRefresh((value) => value + 1)}>{loading ? "Refreshing" : "Refresh"}</Button></div></div>
+      <section className="dashboard-intro">
+        <div><h1>{title}</h1><p>{description}</p></div>
+        {showTelemetry && <div className="snapshot-status" aria-live="polite"><Tag type={stale ? "red" : "gray"}>{stale ? "Stale snapshot" : current ? `Updated ${time(current.generatedAt)}` : loading ? "Connecting" : "Telemetry unavailable"}</Tag><span>{current ? `${duration(age)} ago` : "Waiting for monitoring data"}</span></div>}
+      </section>
+      <div className="dashboard-toolbar">
+        <nav aria-label="Console pages">{navigation.filter(([id]) => id !== "operator" || !sessionValid || operatorSession).map(([id, href, name]) => <a href={href} key={id} aria-current={page === id ? "page" : undefined}>{name}</a>)}</nav>
+        {showTelemetry && <div className="telemetry-controls">
+          <Select id="time-window" labelText="History window" hideLabel value={range} onChange={(event) => setRange(event.target.value)} size="sm"><SelectItem value="1h" text="Last 1 hour" /><SelectItem value="6h" text="Last 6 hours" /><SelectItem value="24h" text="Last 24 hours" /></Select>
+          <Toggle id="auto-refresh" size="sm" labelText="Automatic refresh" hideLabel toggled={autoRefresh} labelA="Paused" labelB="Every 30s" onToggle={setAutoRefresh} />
+          <Button size="sm" kind="secondary" renderIcon={Renew} disabled={loading} onClick={() => setRefresh((value) => value + 1)}>{loading ? "Refreshing" : "Refresh"}</Button>
+        </div>}
+      </div>
 
       {error && <InlineNotification kind="error" lowContrast hideCloseButton title="Telemetry unavailable" subtitle={`${error} ${current ? "Showing the last successful snapshot, not live state." : "Use Refresh to try again."}`} />}
       {!error && stale && <InlineNotification kind="warning" lowContrast hideCloseButton title="This snapshot is out of date" subtitle="Refresh to see current state. Historical values below are retained for reference." />}
@@ -151,6 +164,7 @@ export default function Dashboard({ page = "overview" }) {
         <Metric label="Validated prefixes" value={summary?.vrps == null ? "N/A" : new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 2 }).format(summary.vrps)} detail="RPKI validated ROA payloads" />
       </div>}
 
+      {page === "looking-glass" && <LookingGlass />}
       {page === "tunnels" && <section aria-label="IP tunnel service" className="dashboard-section dashboard-section--page"><TunnelService auth={auth} sessionValid={sessionValid} /></section>}
       {page === "peering" && <Peering protocols={stale ? [] : protocols} />}
 

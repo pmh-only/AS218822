@@ -117,6 +117,14 @@
 .coverage-notes { list-style: disc; padding-left: 1rem; color: var(--cds-text-secondary); font-size: 0.875rem; line-height: 1.5; }
 .coverage-notes li + li { margin-top: 0.75rem; }
 .coverage-details { border-block: 1px solid var(--cds-border-subtle-01); }
+.looking-glass form { display: grid; gap: 1.5rem; }
+.looking-glass fieldset { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+.looking-glass legend { margin-bottom: 0.75rem; color: var(--cds-text-secondary); font-size: 0.75rem; }
+.looking-glass fieldset label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; }
+.looking-glass input[type="radio"] { width: 1.125rem; height: 1.125rem; accent-color: var(--cds-text-primary); }
+.looking-glass .query-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; color: var(--cds-text-secondary); font-size: 0.875rem; overflow-wrap: anywhere; }
+.looking-glass .cds--tag { margin: 0; }
+.looking-glass pre { padding: 1rem; background: var(--cds-background); font: 0.875rem/1.55 var(--cds-code-01-font-family, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tunnel-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); gap: 1rem; }
 .tunnel-layout > .cds--inline-notification { grid-column: 1 / -1; margin: 0; max-width: none; }
 .tunnel-create, .tunnel-result, .tunnel-connections, .tunnel-help, .tunnel-signin { padding: 1.5rem; background: var(--cds-layer-01); }

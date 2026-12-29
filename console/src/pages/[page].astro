@@ -4,13 +4,15 @@ import "@carbon/styles/css/styles.css";
 import "@carbon/charts-react/styles.css";
 
 export function getStaticPaths() {
-  return ["tunnels", "peering", "routing", "traffic", "validation", "workloads", "operator", "sources"].map((page) => ({
+  return ["looking-glass", "tunnels", "peering", "routing", "traffic", "validation", "workloads", "operator", "sources"].map((page) => ({
     params: { page },
     props: { page },
   }));
 }
 
 const { page } = Astro.props;
+const title = page === "looking-glass" ? "Looking glass / AS218822"
+  : page === "peering" ? "Request peering / AS218822" : "AS218822 / Live Console";
 ---
 
 <!doctype html>
@@ -19,10 +21,10 @@ const { page } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Live AS218822 network monitoring console" />
+    <meta name="description" content={page === "looking-glass" ? "Look up BGP routes and run IPv6 ping and traceroute from AS218822." : "Live AS218822 network monitoring console"} />
     <meta name="theme-color" content="#161616" />
     <link rel="icon" href="data:," />
-    <title>{page === "peering" ? "Request peering / AS218822" : "AS218822 / Live Console"}</title>
+    <title>{title}</title>
   </head>
   <body class="cds--g100">
     <Dashboard page={page} client:only="react" />

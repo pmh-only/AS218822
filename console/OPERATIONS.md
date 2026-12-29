@@ -4,6 +4,15 @@ The console combines read-only public and operator telemetry with separate
 authenticated services for IP tunnels and bilateral IX peering. Private
 diagnostics are never added to the public response.
 
+## Public looking glass
+
+`/looking-glass` runs BGP route, ping and traceroute queries on demand. The
+console HTTPRoute sends `POST /api/query` from `https://bgp.pmh.codes` to the
+looking-glass service, removing the checked origin and credentials. Target
+validation, timeouts and per-client limits stay on that service. For local
+testing, route this path to a test service or mock it in the browser; the
+standalone console server does not run router commands.
+
 ## Activate bilateral peering
 
 1. [Register a PeeringDB client](https://www.peeringdb.com/oauth2/applications/)
