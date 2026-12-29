@@ -146,6 +146,7 @@ jobs:
     if: github.event_name != 'pull_request' && needs.changes.outputs.has-build == 'true'
     needs: [changes, build]
     strategy:
+      fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.merge-matrix) }}
     runs-on: ubuntu-24.04
     steps:
@@ -198,3 +199,16 @@ jobs:
 
       - name: Inspect published image
         run: docker buildx imagetools inspect "${{ env.REGISTRY }}/pmh-only/${{ matrix.image }}:latest"
+
+      - uses: actions/checkout@v4
+        if: matrix.edge == 'amsterdam' || matrix.edge == 'switzerland'
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Update the published edge
+        if: matrix.edge == 'amsterdam' || matrix.edge == 'switzerland'
+        env:
+          EDGE_UPDATE_KEY: ${{ secrets.EDGE_UPDATE_KEY }}
+          EDGE: ${{ matrix.edge }}
+        run: sh .github/scripts/update-edges.sh "$EDGE"

@@ -15,18 +15,29 @@ do not write image sha hash on infrastructure file. they will be automatically u
 | Switzerland | `ssh pmhifog -p2222` | `/opt/as218822-switzerland-edge` |
 
 Use `sudo` for Docker on both hosts. Keep `bird/.env.keys` on the host.
-`as218822-edge-update.timer` checks GHCR for `edge` and `bird-metrics` updates
-every ten minutes (Amsterdam at :00, :10, … UTC; Switzerland at :05, :15, … UTC).
-Compose applies changed images and waits for BIRD health. A router update
-briefly interrupts BGP sessions. Compose file changes still need separate deployment.
+When GitHub Actions publishes an edge image on `main`, it immediately triggers
+`as218822-edge-update.service` on that edge. A `looking-glass` release triggers
+both edges for `bird-metrics`. There is no polling. Compose pulls the host's
+configured images and waits for BIRD health. Router updates briefly interrupt
+BGP sessions. Deploy Compose file changes separately.
 
-Install or refresh the timer from the repository root:
+The `as218822-update` SSH key can only trigger the service. The workflow pins
+both SSH host keys in `.github/scripts/update-edges.sh`. To provision both hosts
+or rotate the deployment key, run from the repository root on a trusted machine:
 
 ```sh
-ssh pmhams -p2222 sudo -n sh -s < routing/edge/install-auto-update.sh
-ssh pmhifog -p2222 sudo -n sh -s < routing/edge/install-auto-update.sh
+(
+  set -eu
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  ssh-keygen -q -t ed25519 -N '' -f "$tmp/update"
+  pub=$(cut -d' ' -f2 "$tmp/update.pub")
+  ssh pmhams -p2222 sudo -n sh -s -- "$pub" < routing/edge/install-auto-update.sh
+  ssh pmhifog -p2222 sudo -n sh -s -- "$pub" < routing/edge/install-auto-update.sh
+  gh secret set EDGE_UPDATE_KEY < "$tmp/update"
+)
 ```
 
-Check `systemctl list-timers as218822-edge-update.timer` and
-`sudo journalctl -u as218822-edge-update.service -n 30` on the host.
-Stop the timer before maintenance and start it again afterwards.
+Check `sudo journalctl -u as218822-edge-update.service -n 30` on the host.
+If an edge was offline during publication, run `gh workflow run update-edges.yml`
+to retry both hosts against the current `latest` tags.

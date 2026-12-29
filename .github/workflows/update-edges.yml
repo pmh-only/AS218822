@@ -1,0 +1,20 @@
+name: Retry edge image deployment
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Apply current images and wait for router health
+        env:
+          EDGE_UPDATE_KEY: ${{ secrets.EDGE_UPDATE_KEY }}
+        run: sh .github/scripts/update-edges.sh amsterdam switzerland

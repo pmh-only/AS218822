@@ -195,6 +195,7 @@ jobs:
     if: github.event_name != 'pull_request' && needs.changes.outputs.has-build == 'true'
     needs: [changes, build]
     strategy:
+      fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.merge-matrix) }}
     runs-on: ubuntu-24.04
     steps:
@@ -247,3 +248,15 @@ jobs:
 
       - name: Inspect published image
         run: docker buildx imagetools inspect "${{ env.REGISTRY }}/pmh-only/${{ matrix.image }}:${{ matrix.component == 'spoofer' && 'spoofer' || 'latest' }}"
+
+      - uses: actions/checkout@v4
+        if: matrix.component == 'looking-glass'
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Update bird-metrics on both edges
+        if: matrix.component == 'looking-glass'
+        env:
+          EDGE_UPDATE_KEY: ${{ secrets.EDGE_UPDATE_KEY }}
+        run: sh .github/scripts/update-edges.sh amsterdam switzerland
