@@ -1,7 +1,7 @@
-# VER-IX IST1 — AS218822
+# VER-IX Main (Rijeka) — AS218822
 
 OSNET provisioned slot 24 for IPv6 peering. WireGuard uses
-`206.1.101.168:52124` with inner addresses `10.253.24.2/30` (local) and
+`45.196.232.250:52124` with inner addresses `10.253.24.2/30` (local) and
 `10.253.24.1` (remote). VXLAN uses VNI `21324`, UDP `4789`, and MTU `1370`.
 The GRE gateway peers from `2a10:fa81:2eff:1::124/64` to RS1
 `2a10:fa81:2eff:1::1` (`AS65213`). It advertises only the core-originated
