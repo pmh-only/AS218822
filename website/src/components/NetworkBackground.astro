@@ -1,0 +1,98 @@
+---
+import { topology } from "../topology";
+
+const { nodes, links } = topology();
+const x = (node: typeof nodes[number]) => `${(node.x / 14.4).toFixed(2)}%`;
+const y = (node: typeof nodes[number]) => `${(node.y / 9).toFixed(2)}%`;
+---
+
+<svg class="network" aria-hidden="true" width="100%" height="100%">
+  {links.map(({ source, target }, index) => {
+    const points = { x1: x(source), y1: y(source), x2: x(target), y2: y(target) };
+    return (
+      <g class={target.kind}>
+        <line {...points} />
+        <line {...points} pathLength="100" style={`animation-delay: -${(index * 1.73 % 8).toFixed(2)}s`} />
+      </g>
+    );
+  })}
+  {nodes.map(node => (
+    <svg x={x(node)} y={y(node)} width="1" height="1" overflow="visible" class={node.kind}>
+      {node.kind === "core" || node.kind === "edge" ? (
+        <>
+          <circle class="ring" r={node.kind === "core" ? 16 : 11} />
+          <circle r={node.kind === "core" ? 7 : 5} />
+          <text y="31">{node.label}</text>
+          <text y="46" class="count">{node.sessions} BGP sessions</text>
+        </>
+      ) : (
+        <>
+          {node.kind === "ix" ? <path d="M0 -6 L6 0 0 6 -6 0Z" /> : <circle r="2.8" />}
+          <text y="20" class:list={{ cluster: node.sessions > 1 }}>{node.label}</text>
+        </>
+      )}
+    </svg>
+  ))}
+</svg>
+
+<style>
+  .network {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 43% 28% at center, transparent 40%, #000 100%);
+    color: #ecdcff;
+    fill: currentColor;
+  }
+  line { stroke: currentColor; stroke-opacity: 0.32; }
+  .edge line:first-child { stroke-width: 1.5; stroke-opacity: 0.48; }
+  line + line {
+    stroke-width: 2;
+    stroke-dasharray: 1 199;
+    stroke-linecap: round;
+    stroke-opacity: 0.85;
+    animation: travel 8s linear infinite;
+  }
+  @keyframes travel { to { stroke-dashoffset: -200; } }
+  .ring { fill: #7326b7; stroke: #ebd8ff; stroke-width: 1.3; filter: drop-shadow(0 0 9px #c48aff); }
+  .ix { color: #a8e7ff; }
+  .peer { color: #dcbfff; }
+  text {
+    text-anchor: middle;
+    font: 600 12px "SFMono-Regular", Consolas, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 5px #150523;
+  }
+  .count, .peer text, .ix text { font-size: 10px; font-weight: 400; letter-spacing: 0.04em; }
+  .peer text { opacity: 0.78; }
+  @media (max-width: 80rem), (max-height: 42rem) {
+    .peer text { display: none; }
+    text { font-size: 10px; }
+  }
+  @media (max-width: 65rem), (max-height: 37rem) {
+    .ix text:not(.cluster) { display: none; }
+  }
+  @media (max-width: 44rem) {
+    .network { height: 95%; }
+    text, .count, .ix text { font-size: 9px; }
+  }
+  @media (max-width: 32rem) {
+    .network { mask-image: radial-gradient(ellipse 52% 28% at 50% 53%, transparent 50%, #000 100%); }
+  }
+  @media (max-height: 45rem) {
+    .count { display: none; }
+  }
+  @media (max-width: 32rem) and (max-height: 48rem) {
+    .network { mask-image: linear-gradient(#000 24%, transparent 38% 65%, #000 74%, transparent 86%); }
+    .ix text, .count { display: none; }
+  }
+  @media (max-height: 39rem) {
+    .network { mask-image: linear-gradient(#000 19%, transparent 35% 67%, #000 82%); }
+    .network text { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    line + line { display: none; animation: none; }
+  }
+</style>

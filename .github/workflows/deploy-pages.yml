@@ -9,6 +9,8 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - "routing/bird/peers/*.conf"
+      - "routing/edge/*/bird/peers/*.conf"
       - "website/**"
   workflow_dispatch:
 

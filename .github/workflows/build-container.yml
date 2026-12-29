@@ -15,6 +15,7 @@ on:
       - "routing/policy.conf"
       - "routing/source-validation.nft"
       - "routing/bird/**"
+      - "routing/edge/*/bird/peers/*.conf"
       - "routing/tunnels/**"
       - "routing/looking-glass/**"
       - "routing/spoofer/**"
@@ -34,6 +35,7 @@ on:
       - "routing/policy.conf"
       - "routing/source-validation.nft"
       - "routing/bird/**"
+      - "routing/edge/*/bird/peers/*.conf"
       - "routing/tunnels/**"
       - "routing/looking-glass/**"
       - "routing/spoofer/**"
@@ -85,7 +87,7 @@ jobs:
           }
           if changed atlas; then add_component ripe-atlas as218822-ripe-atlas atlas; fi
           if changed console pnpm-lock.yaml; then add_component console as218822-console console; fi
-          if changed website package.json pnpm-workspace.yaml pnpm-lock.yaml; then
+          if changed website package.json pnpm-workspace.yaml pnpm-lock.yaml 'routing/bird/peers/*.conf' 'routing/edge/*/bird/peers/*.conf'; then
             add_component website as218822-website . website/Dockerfile
           fi
           if changed routing/Dockerfile routing/render-bird-config routing/policy.conf routing/source-validation.nft routing/bird routing/tunnels; then
