@@ -191,7 +191,7 @@ for interface in ("client", "lunalight", "tailscale0", "core", "portal"):
         run("ip", "link", "set", side, "up")
     run("ip", "-6", "address", "add", "fd00:ffff::1/128", "dev", interface, "nodad")
 
-for interface in ("4ixp", "bgptunnel-es", "zt-test", "freetransit-at", "hkix-gretap", "ixfabric_br", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw", "jsmsr", "p7ix-342", "zxix", "uplink"):
+for interface in ("4ixp", "bgptunnel-es", "zt-test", "freetransit-at", "tun10012", "ixfabric_br", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw", "jsmsr", "zxix", "uplink"):
     if interface != "uplink":
         peer = ("p-" + interface)[:15]
         run("ip", "link", "add", interface, "type", "veth", "peer", "name", peer)
@@ -259,15 +259,14 @@ with socket.socket(socket.AF_INET6, socket.SOCK_DGRAM) as sender:
     expect("kernel-generated neighbor discovery", lambda: sender.sendto(b"test", ("2a06:9801:ff0:ffff::2", 54321)), "neighbor_discovery", "test_observer")
 
 load("/routing/edge/gre-gateway/bird/source-validation.nft")
-check_anycast_return("hkix-gretap", 841, forwarded=True)
-run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "hkix-gretap")
+check_anycast_return("tun10012", 844, forwarded=True)
+run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "tun10012")
 expect("portal assigned source reaches the Internet", lambda: inject("portal", "2a06:9801:ff0:200::82", "2606:4700::1111"), "egress_valid")
 expect("portal spoofed source rejected", lambda: inject("portal", "2001:db8::82", "2606:4700::1111"), "ingress_spoof")
 expect("portal cannot access the router", lambda: inject("portal", "2a06:9801:ff0:200::82", "fd00:ffff::1"), "portal_denied")
-check_external_ingress("hkix-gretap")
+check_external_ingress("tun10012")
 for interface in ("ixfabric_br", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw"):
     check_external_ingress(interface)
-check_external_ingress("p7ix-342")
 check_external_ingress("zxix")
 check_external_ingress("jsmsr")
 check_external_ingress("freetransit-at")
@@ -281,8 +280,6 @@ expect("JSMSR external egress validated", lambda: inject("client", "2001:4860::b
 expect("JSMSR transport source cannot be forwarded", lambda: inject("client", "2602:f919:90f:fffa::2188:22", "2606:4700::1111"), "egress_spoof")
 run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "4ixp")
 expect("4IXP local peering source", lambda: local("2001:7f8:d0::3:56c6:1", "2606:4700::1111"), "egress_valid")
-run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "p7ix-342")
-expect("P7IX local peering source", lambda: local("2602:f92a:1315:3::28", "2606:4700::1111"), "egress_valid")
 run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "zxix")
 expect("ZXIX local peering source", lambda: local("2406:840:1f:1000::21:8822:1", "2606:4700::1111"), "egress_valid")
 for interface, source in (
@@ -303,7 +300,7 @@ expect("GRE accepts local infrastructure from authenticated backbone",
        lambda: inject("core", "2a06:9801:ff0:200::1", "2a06:9801:ff0::"),
        "delivered", "test_observer")
 run("ip", "-6", "address", "add", "fd00:218:822:2014:23::/127", "dev", "lunalight", "nodad")
-run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "hkix-gretap")
+run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "tun10012")
 expect("Lunalight peering traffic preserved", lambda: inject("lunalight", "fd00:218:822:2014:23::1", "fd00:218:822:2014:23::"), "delivered", "test_observer")
 for source in ("2a0f:6284:b::2", "2a0f:6284:c::2"):
     expect(f"Lunalight authorized source {source}", lambda: inject("lunalight", source, "2606:4700::1111"), "egress_valid")
@@ -315,7 +312,7 @@ expect("GRE external egress validated", lambda: inject("client", "2001:4860::bad
 # Returning Internet traffic toward the core/customer is not external egress.
 run("ip", "-6", "route", "replace", "2606:4700::1111/128", "dev", "core")
 run("ip", "-6", "neigh", "replace", "2606:4700::1111", "lladdr", "02:00:00:00:00:03", "dev", "core", "nud", "permanent")
-expect("asymmetric Internet return traffic preserved", lambda: inject("hkix-gretap", "2001:4860::1", "2606:4700::1111"), "passed", "test_observer")
+expect("asymmetric Internet return traffic preserved", lambda: inject("tun10012", "2001:4860::1", "2606:4700::1111"), "passed", "test_observer")
 
 # Keep cryptographic WireGuard source checks aligned with the tested ingress ACLs.
 lines = Path("/routing/edge/gre-gateway/tunnels/wireguard/lunalight.conf").read_text().splitlines()

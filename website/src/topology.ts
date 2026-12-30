@@ -14,8 +14,6 @@ const exchanges: Record<string, string> = {
   "as219079-evix": "EVIX",
   "evix-nz": "EVIX",
   "hfs-evix": "EVIX",
-  "hkix-gretap": "P7IX HK",
-  "p7ix-342": "P7IX LA",
   jsmsr: "MSR IX",
   verix: "VERIX",
   zxix: "ZXIX",

@@ -1,5 +1,5 @@
 define local6 = { 2a06:9801:ff0::/44, fd00:218:822:100::1, fd00:218:822:2014:23:: }
-define upstreams = { "4ixp", "evix-nz", "freetransit-at", "hkix-gretap", "ixfabric_br", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw", "jsmsr", "p7ix-342", "tun10002", "tun10012", "verix", "zxix" }
+define upstreams = { "4ixp", "evix-nz", "freetransit-at", "ixfabric_br", "ixfabric_dus", "ixfabric_jp", "ixfabric_lyon", "ixfabric_mia", "ixfabric_nz", "ixfabric_rome", "ixfabric_tw", "jsmsr", "tun10002", "tun10012", "verix", "zxix" }
 
 add table inet as218822_sav
 delete table inet as218822_sav
@@ -7,8 +7,7 @@ table inet as218822_sav {
     set transport6 {
         type ipv6_addr
         elements = { 2001:7f8:d0::3:56c6:1, 2602:fed2:fff:ffff:6::11d,
-            2602:f92a:1315:2::b5, 2602:f919:90f:fffa::2188:22,
-            2602:f92a:1315:3::28, 2406:840:1f:1000::21:8822:1,
+            2602:f919:90f:fffa::2188:22, 2406:840:1f:1000::21:8822:1,
             2a01:20e:1000:117::2, 2a01:20e:1000:124::2,
             2a01:20e:1000:18b::2, 2a0e:8f01:1000:9::12d,
             2a0e:8f01:1000:20::10e, 2a0e:8f01:1000:46::107,
