@@ -1,20 +1,17 @@
 ---
 import "@fontsource-variable/space-grotesk";
 import NetworkBackground from "../components/NetworkBackground.astro";
+import PageHead from "../components/PageHead.astro";
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content="AS218822 IPv6 network, public looking glass, network status and peering information." />
-    <meta name="theme-color" content="#050505" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%238f36ff%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2252%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22>AS</text></svg>"
+    <PageHead
+      title="AS218822 / IPv6 research network"
+      description="Explore Minhyeok Park’s personal IPv6 research network. Check network status, query BGP routes in the looking glass, or request peering with AS218822."
+      themeColor="#050505"
     />
-    <title>AS218822</title>
     <script is:inline>
       if (location.hash === "#looking-glass") location.replace("https://bgp.pmh.codes/looking-glass");
     </script>

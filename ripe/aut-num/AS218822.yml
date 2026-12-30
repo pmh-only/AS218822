@@ -7,7 +7,7 @@ objects:
       - name: as-name
         value: pmh_only
       - name: descr
-        value: Minhyeok Park's personal lab network
+        value: Minhyeok Park's personal IPv6 research network
       - name: descr
         value: OCITOKEN::218822:f710c05531d984b5bd52e07e546b71edc6c74f48af9ac7738fa70f6eb784220e
       - name: descr
@@ -61,7 +61,15 @@ objects:
       - name: remarks
         value: 'NOC, peering and abuse: pmh_only@pmh.codes'
       - name: remarks
-        value: 'Peering policy: Open'
+        value: 'Website: https://as218822.net/'
+      - name: remarks
+        value: 'Network status: https://bgp.pmh.codes/'
+      - name: remarks
+        value: 'Looking glass: https://bgp.pmh.codes/looking-glass'
+      - name: remarks
+        value: 'Peering policy: Open (IPv6 only)'
+      - name: remarks
+        value: 'IX peering requests: https://bgp.pmh.codes/peering'
       - name: remarks
         value: 'Routing security policy: https://as218822.net/peering/'
       - name: remarks

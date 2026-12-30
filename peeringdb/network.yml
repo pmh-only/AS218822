@@ -3,7 +3,7 @@ org_id: 45151
 asn: 218822
 name: Minhyeok Park
 aka: pmh_only
-name_long: Minhyeok Park's personal lab network
+name_long: Minhyeok Park's personal IPv6 research network
 website: https://as218822.net
 social_media:
 - service: website
@@ -17,7 +17,7 @@ info_prefixes4: 0
 info_prefixes6: 4
 info_traffic: 100-1000Mbps
 info_ratio: Mostly Inbound
-info_scope: Asia Pacific
+info_scope: Global
 info_unicast: false
 info_multicast: false
 info_ipv6: true
@@ -26,7 +26,8 @@ notes: '## IPv6 peering
 
   For peering, network operations, or abuse reports, email pmh_only@pmh.codes.
 
-  For a new session, include your ASN and preferred exchange.
+  Request a bilateral session at a shared exchange through the peering console.
+  For tunnel peering, email your ASN and preferred tunnel details.
 
 
   [Peering console](https://bgp.pmh.codes/peering) · [Routing policy](https://as218822.net/peering/)

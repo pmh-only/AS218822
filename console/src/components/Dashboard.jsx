@@ -7,22 +7,11 @@ import RoutingProtocols from "./RoutingProtocols.jsx";
 import TunnelService from "./TunnelService.jsx";
 import Peering from "./Peering.jsx";
 import LookingGlass from "./LookingGlass.jsx";
+import { pages } from "../consolePages.js";
 import { Chart, Empty, Metric, Panel, State, StateHistory, TelemetryTable, duration, number, rate, reading, samples, time, total } from "./MonitoringWidgets.jsx";
 import "./Dashboard.css";
 
 const navigation = [["overview", "/", "Overview"], ["looking-glass", "/looking-glass", "Looking glass"], ["tunnels", "/tunnels", "IP tunnels"], ["peering", "/peering", "Peering"], ["routing", "/routing", "Routing"], ["traffic", "/traffic", "Traffic"], ["validation", "/validation", "RPKI & probes"], ["workloads", "/workloads", "Workloads"], ["operator", "/operator", "Operator"], ["sources", "/sources", "Data sources"]];
-const pages = {
-  overview: ["Network operations", "Live routing, reachability, and infrastructure telemetry for AS218822."],
-  "looking-glass": ["Looking glass", "Inspect BGP routes and test IPv6 reachability from the AS218822 core router in Asia Pacific."],
-  tunnels: ["Personal IPv6 tunnel", "Create a WireGuard connection with a random, globally routed IPv6 address."],
-  peering: ["Request peering", "Set up a bilateral IPv6 BGP session with AS218822 at a shared internet exchange."],
-  routing: ["Routing health", "Current protocol state and sampled stability across every reporting location."],
-  traffic: ["Traffic & transport", "Tailscale overlay measurements only, not total BGP transit. Rates use a five-minute average."],
-  validation: ["Reachability & route validation", "External IPv6 checks and the RPKI cache used by the routing daemons."],
-  workloads: ["Workloads & alerts", "Readiness and AS218822 alert rules. Resource diagnostics are available in the operator view."],
-  operator: ["Operator diagnostics", "Private infrastructure telemetry, protected by OIDC. All operations remain read-only."],
-  sources: ["Data sources & coverage", "Know what is measured before drawing conclusions."],
-};
 
 export default function Dashboard({ page = "overview" }) {
   const showTelemetry = page !== "looking-glass";

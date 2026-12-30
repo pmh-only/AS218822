@@ -4,6 +4,8 @@ objects:
       attribute:
       - name: as-set
         value: AS218822:AS-PMHONLY
+      - name: descr
+        value: AS218822 and customer origins eligible for export to core transit providers
       - link:
           href: https://rest.db.ripe.net/ripe/person/MP41209-RIPE
           type: locator

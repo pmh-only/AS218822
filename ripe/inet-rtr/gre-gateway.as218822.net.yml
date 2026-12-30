@@ -5,7 +5,7 @@ objects:
       - name: inet-rtr
         value: gre-gateway.as218822.net
       - name: descr
-        value: AS218822 GRE gateway
+        value: AS218822 IPv6 gateway for tunneled exchange, transit and customer sessions
       - name: local-as
         value: AS218822
       - name: ifaddr

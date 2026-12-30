@@ -5,7 +5,7 @@ objects:
       - name: inet-rtr
         value: core.as218822.net
       - name: descr
-        value: AS218822 central router
+        value: AS218822 IPv6 core router and public looking glass
       - name: local-as
         value: AS218822
       - name: ifaddr

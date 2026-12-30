@@ -1,5 +1,6 @@
 ---
 import "@fontsource-variable/space-grotesk";
+import PageHead from "../components/PageHead.astro";
 
 const policy = [
   {
@@ -78,18 +79,11 @@ const policy = [
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta
-      name="description"
-      content="Open IPv6 peering policy for AS218822"
+    <PageHead
+      title="Peering policy / AS218822"
+      description="Read AS218822’s open IPv6 peering policy, including session requirements, advertised prefixes, route filters and source validation."
+      themeColor="#09070b"
     />
-    <meta name="theme-color" content="#0b0710" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%238f36ff%22/><text x=%2250%22 y=%2268%22 text-anchor=%22middle%22 font-size=%2252%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22>AS</text></svg>"
-    />
-    <title>Peering policy / AS218822</title>
     <style>
       :global(*) { box-sizing: border-box; }
       :global(html) { overflow-x: hidden; background: #09070b; scroll-behavior: smooth; }
