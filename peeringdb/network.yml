@@ -26,8 +26,8 @@ notes: '## IPv6 peering
 
   For peering, network operations, or abuse reports, email pmh_only@pmh.codes.
 
-  Request a bilateral session at a shared exchange through the peering console.
-  For tunnel peering, email your ASN and preferred tunnel details.
+  Request a bilateral session at a shared exchange through the peering console. For
+  tunnel peering, email your ASN and preferred tunnel details.
 
 
   [Peering console](https://bgp.pmh.codes/peering) · [Routing policy](https://as218822.net/peering/)
